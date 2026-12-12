@@ -1,0 +1,4 @@
+interface:
+  display_name: "Blender 空间建模与运镜"
+  short_description: "从环境检测、参考图复刻和精细建模，到白模运镜、渲染与交付验收"
+  default_prompt: "使用 $blender-studio 检查 Blender 环境，根据我的参考图制作可编辑室内场景和一段连续弧线白模运镜。"
