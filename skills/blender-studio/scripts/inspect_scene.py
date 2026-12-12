@@ -9,10 +9,14 @@ import sys
 
 import bpy
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import scene_qa
 
-def motion(scene):
+
+def motion(scene, args, options):
     """Evaluate parents/constraints. A cut and a held frame both require editorial context."""
     frames = []
+    findings = []
     old_frame, subframe, old_camera = scene.frame_current, scene.frame_subframe, scene.camera
     prev = None
     try:
@@ -20,7 +24,8 @@ def motion(scene):
             scene.frame_set(frame)
             if not scene.camera:
                 raise RuntimeError(f"No camera at frame {frame}")
-            cam = scene.camera.evaluated_get(bpy.context.evaluated_depsgraph_get())
+            dg = bpy.context.evaluated_depsgraph_get()
+            cam = scene.camera.evaluated_get(dg)
             mat = cam.matrix_world.copy()
             point, rot, _ = mat.decompose()
             lens = cam.data.lens
@@ -31,6 +36,8 @@ def motion(scene):
                 angle = degrees(2 * atan2((delta.x**2 + delta.y**2 + delta.z**2)**0.5, abs(delta.w)))
                 row.update(distance=(point - prev[0]).length, angle_deg=angle,
                            changed_camera=scene.camera.name != prev[2])
+            if options:
+                scene_qa.check_frame(scene, dg, cam, row, prev, args, findings)
             frames.append(row)
             prev = (point, rot, scene.camera.name)
     finally:
@@ -44,7 +51,10 @@ def motion(scene):
             peak = max(steps, key=lambda s: s[field])
             summary[field] = dict(median=statistics.median(r[field] for r in steps),
                                   peak=peak[field], peak_to=peak["frame"])
-    return {"summary": summary, "frames": frames}
+    result = {"summary": summary, "frames": frames}
+    if options:
+        result["qa"] = dict(options=options, findings=findings, passed=not findings)
+    return result
 
 
 def inspect(scene):
@@ -78,18 +88,22 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--json", type=Path, required=True)
     parser.add_argument("--motion", action="store_true", help="Evaluate every integer frame. May be slow with simulations.")
+    scene_qa.add_scene_checks(parser)
     args = parser.parse_args(sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else [])
     if args.json.exists():
         raise FileExistsError(args.json)
     result = inspect(bpy.context.scene)
-    if args.motion:
-        result["motion"] = motion(bpy.context.scene)
+    options = scene_qa.scene_options(args, bpy.context.scene)
+    if args.motion or options:
+        result["motion"] = motion(bpy.context.scene, args, options)
         print("MOTION", result["motion"]["summary"])
     with args.json.open("x", encoding="utf-8") as f:
         json.dump(result, f, indent=2, ensure_ascii=False, allow_nan=False)
     print("REPORT", args.json.resolve())
     if result["missing_file_images"] or result["missing_libraries"]:
         raise RuntimeError("Missing external files. See report.")
+    if options and not result["motion"]["qa"]["passed"]:
+        raise RuntimeError("Shot checks failed. See motion.qa.findings in report.")
 
 
 if __name__ == "__main__":

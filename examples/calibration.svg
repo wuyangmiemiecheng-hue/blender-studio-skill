@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="600" viewBox="0 0 1120 600">
+<title>Camera calibration</title><desc>768 × 432 px   /   23.835 mm   /   36 mm horizontal sensor</desc>
+<rect width="1120" height="600" fill="#fbfaf6"/>
+<g font-family="Arial,Helvetica,sans-serif">
+<text x="46.00" y="48.00" fill="#11675f" font-size="16" font-weight="700" text-anchor="start">BLENDER STUDIO     /     REPROJECTION</text>
+<text x="1074.00" y="48.00" fill="#526c70" font-size="16" font-weight="400" text-anchor="end">15 LANDMARKS     /     IMAGE SPACE</text>
+<path d="M46.00 68.00L1074.00 68.00" stroke="#cfdbd7" stroke-width="1.3"/>
+<text x="46.00" y="123.00" fill="#173339" font-size="41" font-weight="700" text-anchor="start">Camera calibration</text>
+<text x="46.00" y="158.00" fill="#526c70" font-size="19" font-weight="400" text-anchor="start">768 × 432 px   /   23.835 mm   /   36 mm horizontal sensor</text>
+<path d="M46.11 199.00L46.11 515.00" stroke="#cfdbd7" stroke-width="1.3"/>
+<path d="M46.11 199.00L607.89 199.00" stroke="#cfdbd7" stroke-width="1.3"/>
+<path d="M233.37 199.00L233.37 515.00" stroke="#cfdbd7" stroke-width="1.3"/>
+<path d="M46.11 304.33L607.89 304.33" stroke="#cfdbd7" stroke-width="1.3"/>
+<path d="M420.63 199.00L420.63 515.00" stroke="#cfdbd7" stroke-width="1.3"/>
+<path d="M46.11 409.67L607.89 409.67" stroke="#cfdbd7" stroke-width="1.3"/>
+<path d="M607.89 199.00L607.89 515.00" stroke="#cfdbd7" stroke-width="1.3"/>
+<path d="M46.11 515.00L607.89 515.00" stroke="#cfdbd7" stroke-width="1.3"/>
+<circle cx="298.47" cy="281.66" r="7.5" fill="#11675f" stroke="#fbfaf6" stroke-width="2"/>
+<circle cx="366.50" cy="375.29" r="7.5" fill="#11675f" stroke="#fbfaf6" stroke-width="2"/>
+<circle cx="204.84" cy="350.42" r="7.5" fill="#11675f" stroke="#fbfaf6" stroke-width="2"/>
+<circle cx="460.86" cy="350.42" r="7.5" fill="#11675f" stroke="#fbfaf6" stroke-width="2"/>
+<circle cx="331.39" cy="223.14" r="7.5" fill="#11675f" stroke="#fbfaf6" stroke-width="2"/>
+<circle cx="205.57" cy="445.51" r="7.5" fill="#11675f" stroke="#fbfaf6" stroke-width="2"/>
+<circle cx="460.13" cy="446.97" r="7.5" fill="#11675f" stroke="#fbfaf6" stroke-width="2"/>
+<circle cx="531.08" cy="253.86" r="7.5" fill="#11675f" stroke="#fbfaf6" stroke-width="2"/>
+<circle cx="268.48" cy="465.26" r="7.5" fill="#11675f" stroke="#fbfaf6" stroke-width="2"/>
+<circle cx="291.89" cy="480.62" r="7.5" fill="#11675f" stroke="#fbfaf6" stroke-width="2"/>
+<circle cx="137.55" cy="391.38" r="7.5" fill="#11675f" stroke="#fbfaf6" stroke-width="2"/>
+<circle cx="539.13" cy="367.97" r="7.5" fill="#11675f" stroke="#fbfaf6" stroke-width="2"/>
+<circle cx="338.70" cy="312.38" r="7.5" fill="#b74c26" stroke="#fbfaf6" stroke-width="2"/>
+<circle cx="462.32" cy="470.38" r="7.5" fill="#b74c26" stroke="#fbfaf6" stroke-width="2"/>
+<circle cx="254.58" cy="478.43" r="7.5" fill="#b74c26" stroke="#fbfaf6" stroke-width="2"/>
+<circle cx="55.00" cy="560.00" r="8" fill="#11675f" stroke="#fbfaf6" stroke-width="2"/>
+<text x="73.00" y="566.00" fill="#11675f" font-size="18" font-weight="400" text-anchor="start">12 fitted</text>
+<circle cx="201.00" cy="560.00" r="8" fill="#b74c26" stroke="#fbfaf6" stroke-width="2"/>
+<text x="219.00" y="566.00" fill="#b74c26" font-size="18" font-weight="400" text-anchor="start">3 held out</text>
+<path d="M644.00 197.00L644.00 566.00" stroke="#cfdbd7" stroke-width="1.3"/>
+<text x="681.00" y="220.00" fill="#173339" font-size="22" font-weight="700" text-anchor="start">Reprojection error</text>
+<text x="1067.00" y="220.00" fill="#526c70" font-size="16" font-weight="400" text-anchor="end">RMS  /  px</text>
+<text x="681.00" y="271.00" fill="#11675f" font-size="19" font-weight="400" text-anchor="start">Fitted</text>
+<text x="1067.00" y="271.00" fill="#11675f" font-size="25" font-weight="700" text-anchor="end">0.332</text>
+<text x="681.00" y="313.00" fill="#b74c26" font-size="19" font-weight="400" text-anchor="start">Held out</text>
+<text x="1067.00" y="313.00" fill="#b74c26" font-size="25" font-weight="700" text-anchor="end">0.624</text>
+<path d="M681.00 342.00L1067.00 342.00" stroke="#cfdbd7" stroke-width="1.3"/>
+<text x="681.00" y="382.00" fill="#173339" font-size="18" font-weight="700" text-anchor="start">Largest residuals</text>
+<text x="681.00" y="425.00" fill="#173339" font-size="16" font-weight="400" text-anchor="start">Book BL</text>
+<path d="M826.00 419.00L992.00 419.00" stroke="#cfdbd7" stroke-width="6"/>
+<path d="M826.00 419.00L992.00 419.00" stroke="#b74c26" stroke-width="6"/>
+<text x="1067.00" y="425.00" fill="#b74c26" font-size="17" font-weight="400" text-anchor="end">0.754</text>
+<text x="681.00" y="467.00" fill="#173339" font-size="16" font-weight="400" text-anchor="start">Plinth</text>
+<path d="M826.00 461.00L992.00 461.00" stroke="#cfdbd7" stroke-width="6"/>
+<path d="M826.00 461.00L981.48 461.00" stroke="#b74c26" stroke-width="6"/>
+<text x="1067.00" y="467.00" fill="#b74c26" font-size="17" font-weight="400" text-anchor="end">0.706</text>
+<text x="681.00" y="509.00" fill="#173339" font-size="16" font-weight="400" text-anchor="start">Arch crown</text>
+<path d="M826.00 503.00L992.00 503.00" stroke="#cfdbd7" stroke-width="6"/>
+<path d="M826.00 503.00L960.34 503.00" stroke="#11675f" stroke-width="6"/>
+<text x="1067.00" y="509.00" fill="#11675f" font-size="17" font-weight="400" text-anchor="end">0.610</text>
+<text x="681.00" y="551.00" fill="#173339" font-size="16" font-weight="400" text-anchor="start">Left spring</text>
+<path d="M826.00 545.00L992.00 545.00" stroke="#cfdbd7" stroke-width="6"/>
+<path d="M826.00 545.00L928.30 545.00" stroke="#11675f" stroke-width="6"/>
+<text x="1067.00" y="551.00" fill="#11675f" font-size="17" font-weight="400" text-anchor="end">0.465</text>
+</g></svg>

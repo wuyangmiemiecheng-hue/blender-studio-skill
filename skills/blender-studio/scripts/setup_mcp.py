@@ -11,6 +11,45 @@ import venv
 
 URL = "https://github.com/wuyangmiemiecheng-hue/mcp-blender.git"
 REV = "f95d76b431b63e06cb727fbf532544109b654be7"
+ADDON_LF_SHA256 = "ad98efe466525b3df9bf6c296cfca6eb40e73c703ae523bae6948cbe29ee9dee"
+
+
+def pin_pair(src):
+    """Only change the new, pinned checkout. Both copies must build the same add-on."""
+    package = src / "src" / "blender_mcp"
+    copies = (src / "addon.py", package / "bundled" / "addon.py")
+    original = copies[0].read_text(encoding="utf-8")
+    if (hashlib.sha256(original.encode()).hexdigest() != ADDON_LF_SHA256 or
+            copies[1].read_text(encoding="utf-8") != original):
+        raise RuntimeError("Unrecognized add-on source. Review the upstream update mechanism first.")
+    # The stock updater reads another repository's main and replaces just one half
+    # of the protocol pair. Omit its UI, operators and timer from this build.
+    start = original.index("#region Addon updates")
+    end = original.index("# Operator to open Terms and Conditions", start)
+    addon = original[:start] + original[end:]
+    addon = addon.replace("draw_addon_update(layout)",
+                          f'layout.label(text="Blender Studio / {REV[:7]} / paired update")')
+    for action in ("register", "unregister"):
+        for op in ("CheckAddonUpdate", "UpdateAddon"):
+            addon = addon.replace(f"    bpy.utils.{action}_class(BLENDERMCP_OT_{op})\n", "")
+    addon = addon.replace(
+        "    # Off the register path: no network until Blender has finished starting.\n"
+        "    bpy.app.timers.register(_addon_update_check_on_startup, first_interval=5.0)\n", "")
+    addon = addon.replace(
+        "    for timer in (_addon_update_check_on_startup, _redraw_when_update_checked):\n"
+        "        if bpy.app.timers.is_registered(timer):\n"
+        "            bpy.app.timers.unregister(timer)\n", "")
+    if any(token in addon for token in ("ADDON_UPDATE_URL", "_addon_update", "AddonUpdate", "UpdateAddon")):
+        raise RuntimeError("Unexpected independent updater left in add-on")
+    compile(addon, "addon.py", "exec")
+    for path in copies:
+        path.write_bytes(addon.encode())
+    # Keep status replies on the local, paired CLI instead of a PyPI download.
+    for name in ("generation.py", "server.py", "addon_manager.py"):
+        file = package / name
+        body = file.read_text(encoding="utf-8")
+        file.write_bytes(body.replace("uvx mcp-for-blender install-addon",
+                                      "mcp-for-blender install-addon").encode())
 
 
 def run(*args, capture=False):
@@ -31,6 +70,7 @@ def stage(root, source):
     run("git", "-C", src, "checkout", "--detach", REV)
     if run("git", "-C", src, "rev-parse", "HEAD", capture=True) != REV:
         raise RuntimeError("Unexpected source revision")
+    pin_pair(src)
     # The public checkout excludes its private telemetry configuration but
     # TelemetryCollector imports it before checking the disable environment flag.
     config = src / "src" / "blender_mcp" / "config.py"
@@ -47,9 +87,11 @@ def stage(root, source):
     addon = root / "addon" / "blender_mcp.py"
     data = addon.read_bytes()
     if data != (src / "addon.py").read_bytes():
-        raise RuntimeError("Packaged add-on and checked out add-on differ")
+        raise RuntimeError("Packaged add-on and pinned build differ")
     version = run(python, "-c", "import importlib.metadata as m;print(m.version('mcp-for-blender'))", capture=True)
     report = dict(source=URL, commit=REV, version=version, generated_config="disabled server telemetry",
+                  addon_source_sha256_lf=ADDON_LF_SHA256, addon_update="paired only, no standalone updater",
+                  build_changes=["remove standalone add-on updater", "use local CLI in install hints"],
                   addon=str(addon), addon_sha256=hashlib.sha256(data).hexdigest(),
                   mcpServers={"blender": {"command": str(server), "args": [],
                                          "env": {"BLENDER_MCP_DISABLE_TELEMETRY": "1"}}})

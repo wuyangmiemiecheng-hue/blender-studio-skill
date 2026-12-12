@@ -48,10 +48,14 @@ python scripts/doctor.py --install
 
 ### A. 准备独立安装目录
 
+**从 v1.1.0 起，按同一提交成对更新。** 个人仓库这个提交中的原插件会从另一个仓库的主分支检查更新。新版 [setup_mcp.py](../scripts/setup_mcp.py) 先校验独立检出目录内两份插件源码和预期 SHA-256，再从这份构建里移除单独更新按钮、操作符和启动检查。服务端安装提示改用本地命令。构建后核对打包的插件与修改后的源码字节是否一致。查看 `install.json` 的 `commit`、`addon_source_sha256_lf`、`addon_sha256` 和 `addon_update`，可区分原文件和实际安装包。
+
+这个改动只影响新构建。已有插件不会随技能升级而改变。旧插件中不要直接点 Update addon。要迁移时用新目录重新构建，按下文备份、启用配套插件、切换服务端并验证协议。执行安装命令时始终用 `install.json` 所列绝对路径，防止 PATH 里另一个版本抢先运行。若哈希或打包内容不符，停止使用该构建并检查版本。
+
 选一个长期保留、尚不存在的目录。以下命令只在新目录构建，不会把插件写进 Blender 或替你修改客户端。
 
 ```powershell
-$Root = Join-Path $HOME 'BlenderTools/studio-mcp-v1'
+$Root = Join-Path $HOME 'BlenderTools/studio-mcp-v110'
 python scripts/setup_mcp.py --out "$Root"
 $Info = Get-Content -LiteralPath "$Root/install.json" -Raw -Encoding UTF8 | ConvertFrom-Json
 $Server = $Info.mcpServers.blender.command
@@ -59,7 +63,7 @@ $Server = $Info.mcpServers.blender.command
 ```
 
 ```sh
-ROOT="$HOME/BlenderTools/studio-mcp-v1"
+ROOT="$HOME/BlenderTools/studio-mcp-v110"
 python3 scripts/setup_mcp.py --out "$ROOT"
 SERVER="$ROOT/venv/bin/mcp-for-blender"
 "$SERVER" addon-paths

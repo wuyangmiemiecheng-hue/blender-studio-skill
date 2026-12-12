@@ -1,0 +1,10 @@
+{
+  "components": [
+    {"id":"Reveal", "kind":"wall", "at":[0,0,0], "size":[3600,150,2800], "opening":[600,900,2400,1550]},
+    {"id":"West", "kind":"cabinet", "at":[0,-365,0], "size":[600,365,2450], "shelves":6},
+    {"id":"East", "kind":"cabinet", "at":[3000,-365,0], "size":[600,365,2450], "shelves":6},
+    {"id":"Base", "kind":"cabinet", "at":[600,-520,0], "size":[2400,520,860], "bays":4, "shelves":1, "doors":true, "gap":3},
+    {"id":"Sill", "kind":"panel", "at":[600,-550,860], "size":[2400,550,40], "finish":"stone"},
+    {"id":"Cove", "kind":"channel", "at":[600,0,2540], "length":2400, "clearance":[100,80], "rim":20, "base":20}
+  ]
+}

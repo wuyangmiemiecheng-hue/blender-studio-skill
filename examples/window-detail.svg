@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="620" viewBox="0 0 1120 620">
+<title>Window wall and open cove</title>
+<desc>Front elevation of a 3600 mm wall with a 2400 mm opening, four cabinet fronts and an enlarged section of a 100 by 80 mm open channel.</desc>
+<defs>
+  <pattern id="wall" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M0 10L10 0" stroke="#ccd8d3" stroke-width="1.5"/></pattern>
+  <g id="side" fill="#eee3d3" stroke="#806849" stroke-width="1.5">
+    <rect width="84" height="343"/><path d="M0 49H84M0 98H84M0 147H84M0 196H84M0 245H84M0 294H84"/>
+  </g>
+  <g id="tick" stroke="#173339" stroke-width="1.5"><path d="M-5 5L5 -5"/></g>
+</defs>
+<rect width="1120" height="620" fill="#fbfaf6"/>
+<g font-family="Arial,Helvetica,sans-serif" fill="#173339" font-size="17">
+  <g font-size="16"><text x="46" y="48" font-weight="700" fill="#11675f">BLENDER STUDIO     /     MILLWORK</text>
+  <text x="1074" y="48" text-anchor="end" fill="#526c70">DIMENSIONS IN mm     /     NOMINAL</text></g>
+  <path d="M46 68H1074M650 100V578" fill="none" stroke="#cfdbd7" stroke-width="1.3"/>
+  <g font-size="30" font-weight="700"><text x="46" y="121">Window wall</text><text x="692" y="121">Open cove</text></g>
+  <g transform="translate(76,165)">
+    <rect width="504" height="392" stroke="#9eafaa" fill="#f1f0ea"/>
+    <rect x="84" y="49" width="336" height="217" fill="#fbfaf6" stroke="#173339" stroke-width="1.5"/>
+    <rect x="84" y="22.4" width="336" height="14" fill="#ba552f"/>
+    <use href="#side" y="49"/><use href="#side" x="420" y="49"/>
+    <rect x="84" y="266" width="336" height="5.6" fill="#c8b7a5" stroke="#806849"/>
+    <rect x="84" y="271.6" width="336" height="120.4" fill="#e1eeea" stroke="#11675f" stroke-width="1.5"/>
+    <path d="M168 271.6V392M252 271.6V392M336 271.6V392" stroke="#11675f" stroke-width="1.5"/>
+    <g fill="none" stroke="#829b94" stroke-width="1.3"><path d="M84 110H420M359 49V266M0 410H504M0 396V418M504 396V418"/></g>
+    <use href="#tick" x="84" y="110"/><use href="#tick" x="420" y="110"/>
+    <use href="#tick" x="359" y="49"/><use href="#tick" x="359" y="266"/>
+    <use href="#tick" x="0" y="410"/><use href="#tick" x="504" y="410"/>
+    <text x="233" y="99" text-anchor="middle">2400</text><text x="383" y="177" transform="rotate(-90 383 177)" text-anchor="middle">1550</text>
+    <text x="252" y="436" text-anchor="middle">3600</text>
+    <text x="230" y="199" text-anchor="middle" font-size="15" fill="#526c70">WINDOW OPENING</text>
+    <g text-anchor="middle" fill="#11675f" font-weight="700"><text x="126" y="338">01</text><text x="210" y="338">02</text><text x="294" y="338">03</text><text x="378" y="338">04</text></g>
+    <path d="M420 29.4H513" stroke="#b74c26" stroke-width="2" stroke-dasharray="5 4"/>
+    <circle cx="531" cy="29.4" r="17" fill="#b74c26"/><text x="531" y="35" fill="white" text-anchor="middle">A</text>
+  </g>
+  <g transform="translate(692,164)">
+    <text x="0" y="12" font-size="16" fill="#b74c26" font-weight="700">A    /    SECTION</text>
+    <rect x="308" y="36" width="66" height="279" fill="url(#wall)"/>
+    <path d="M308 36V315" stroke="#173339" stroke-width="2"/>
+    <path d="M44 74H88V250H308V294H44Z" fill="#f2d6c4" stroke="#b74c26" stroke-width="2"/>
+    <path d="M44 250H88" stroke="#b74c26" stroke-width="2"/>
+    <path d="M88 48H308M88 40V71M252 74V250M44 313H308M44 297V319" fill="none" stroke="#829b94" stroke-width="1.3"/>
+    <use href="#tick" x="88" y="48"/><use href="#tick" x="308" y="48"/>
+    <use href="#tick" x="252" y="74"/><use href="#tick" x="252" y="250"/>
+    <use href="#tick" x="44" y="313"/><use href="#tick" x="308" y="313"/>
+    <text x="198" y="36" text-anchor="middle">100</text><text x="264" y="168">80</text>
+    <text x="176" y="339" text-anchor="middle">120</text>
+    <path d="M163 189V87L155 98M163 87L171 98" fill="none" stroke="#11675f" stroke-width="2.5"/>
+    <text x="163" y="216" fill="#11675f" text-anchor="middle">OPEN</text>
+    <path d="M0 362H382" stroke="#cfdbd7"/>
+    <text x="0" y="392" font-size="18">Lip and base</text><text x="382" y="392" text-anchor="end" font-weight="700">20 each</text>
+    <text x="0" y="425" font-size="18">Clear section</text><text x="382" y="425" text-anchor="end" font-weight="700">100 × 80</text>
+  </g>
+</g>
+</svg>

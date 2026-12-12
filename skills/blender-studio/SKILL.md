@@ -1,6 +1,6 @@
 ---
 name: blender-studio
-description: 在 Blender 中从 PDF、平面图、照片和旧工程复刻室内、建筑、家具及木作，完成白模、材质灯光、机位匹配、摄影机运镜、原生漫游、全景和成片验收。也用于检测或安装 Blender、连接和排查 Blender MCP。Use for Blender archviz, editable 3D reconstruction, clay animation, camera matching and walkthroughs.
+description: 在 Blender 中根据 PDF、平面图、照片或已有工程复刻室内、建筑、家具及木作。用于参数化柜体与剖面建模、参考图相机反求与轮廓对照、白模和材质灯光、自定义摄影机路径、原生漫游、全景，以及逐帧检查遮挡、穿墙和成片。也可检测或安装 Blender、排查 Blender MCP。Use for Blender archviz, camera matching, clay animation and walkthroughs.
 ---
 
 # Blender 空间建模与运镜
@@ -22,7 +22,11 @@ description: 在 Blender 中从 PDF、平面图、照片和旧工程复刻室内
 |---|---|
 | 只有一句需求，整理分镜、补充提示词或选择工具 | [任务模板和协作工具](references/prompts.md)。在工作记录中写明输入版本、不可变项、估算项和验收方式。 |
 | 从尺寸图、PDF、多机位照片、ZIP 或现有模型重建 | [建模与校准](references/modeling.md) 和 [八组建模实战](references/modeling-cases.md)。用固定参照物统一尺度，先壳体、剖面与相机，再木作节点、软装、材质、灯光。 |
+| 有明确尺寸，想做墙洞、分格柜、台板或 L 形槽 | 按[参数化木作](references/joinery.md)改毫米配置。先看剖面、净空、板缝与零件表，再写入工程副本。 |
+| 从参考图解算机位、检查轮廓偏差 | 用[机位校准与叠图](references/alignment.md)。先建立至少六对非共面的对应点，留独立点检验。缺少三维锚点时先做灰模。 |
 | 指定视口渲染、连续弧线、环绕、进门、摇镜、局部改稿、查看路径 | [相机与动画](references/camera.md) 和 [六组运镜实战](references/motion-cases.md)。位置路径、视线、时间分别设计，先看前中后和转折点，再检查逐帧运动。 |
+| 自定多个机位、经过帧和视线目标，生成可编辑动画 | 用[自定义运镜](references/camera-path.md)在副本加相机。示例为午后壁龛 8 秒横版。用实际工程的单位与构图替换坐标，输出俯视图和速度曲线。 |
+| 不能中途停顿、穿墙、遮挡或出现闪帧 | 按[逐帧验收](references/quality.md)指定移动段、预期停留、镜心净空和主体。异常先读报告定位帧号，修复后重测，不用放宽阈值代替修正。 |
 | 渲染与编码、恢复材质、Blender 内行走、全景切点、复开和交付 | [制作与交付](references/delivery.md)。先选漫游方式，按输出验证。检查外部依赖、画面、资源上限与重开状态。 |
 
 ## 一次完整制作
