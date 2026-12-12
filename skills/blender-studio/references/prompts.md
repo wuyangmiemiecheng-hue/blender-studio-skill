@@ -1,60 +1,60 @@
-# 从需求到执行的提示词
+# Project briefs and revision requests
 
-括号里的内容换成项目值。资料已经明确时直接提取，别让用户重复填写表格。可从一条完整委托开始，再选一条局部修订。以下提示词对应 [建模案例](modeling-cases.md)、[运镜案例](motion-cases.md) 和 [验收流程](delivery.md)。
+Replace bracketed text with project details. Use information already present in the brief or reference files so the client can avoid filling out the same form twice. Start with a complete brief, then choose a focused revision request. These prompts draw on the [modeling case studies](modeling-cases.md), [camera moves](motion-cases.md), and [delivery checks](delivery.md).
 
-## 先决定要动哪些工具
+## Choose tools for the job
 
-| 任务 | 最小工具 | 有就用的补充 |
+| Task | Essential tools | Optional support |
 |---|---|---|
-| 只写需求或分镜 | 当前对话和所给素材 | 有镜头规划技能时可参考 `video-shotcraft`，把描述落实到焦距、眼位、时间与遮挡 |
-| 量图和复刻 | 可查看图片的 Agent、Blender / bpy | 有 `pdf` 技能时提取页码、尺寸与图像，或用 PyMuPDF 按页渲染；核对页面比例与标注，OCR 数字需回看原件 |
-| 当前现场协作 | 已连接的 [个人版 MCP](setup.md#mcp) 或已验证的本机配套 MCP | 没有 MCP 时从已保存副本后台制作。只有用户指定界面布局且 API 缺能力时考虑可用的电脑操作工具 |
-| 批渲与动画复核 | Blender CLI、FFmpeg、FFprobe | 有 `general-video`、`video-understanding` 或 `media-use` 时按需要检查节奏、素材或选择片段，不能替代逐帧、重开和目视检查 |
-| 字幕、包装、合成、剪辑工程 | 客户指定的工具或本地编码器 | 按交付选择 `hyperframes`、`remotion` 或 `capcut-mate`。保留无包装母版，避免把字幕、音乐和片尾擅自烙进白模 |
-| 资产补充 | 参数化建模、用户提供或可用的授权资产 | MCP 的 `search_assets` 和 `import_asset` 需核对来源和许可。`generate_3d` 等生成工具可能上传素材或付费，确认授权后只为独立单件使用 |
+| Write a brief or storyboard | The current conversation and supplied references | If available, use `video-shotcraft` to translate shot descriptions into focal lengths, camera positions, timing, and occlusion requirements. |
+| Read dimensions and reconstruct a space | An agent that can inspect images, plus Blender and `bpy` | Use the `pdf` skill to extract page numbers, dimensions, and images, or render individual pages with PyMuPDF. Verify page scale and dimension annotations. Check OCR results against the originals. |
+| Work in an open Blender session | A connected [MCP installation from the designated repository](setup.md#mcp) or a verified local MCP server and add-on pair | Without MCP, work in a background process using a saved copy. Consider desktop automation only when the client requests a specific interface layout and the API lacks the necessary controls. |
+| Render sequences and review animation | Blender CLI, FFmpeg, and FFprobe | If available, use `general-video`, `video-understanding`, or `media-use` to review pacing and footage or select clips. Still reopen the project, check every frame, and inspect the imagery visually. |
+| Add titles, graphics, compositing, or an editable timeline | The client’s preferred application or a local encoder | Choose `hyperframes`, `remotion`, or `capcut-mate` to suit the deliverable. Keep a clean master. Get approval before adding subtitles, music, or an end card to a clay render. |
+| Source additional assets | Parametric modeling, client-supplied assets, or licensed assets available for the project | Check provenance and licensing when using MCP’s `search_assets` and `import_asset`. Tools such as `generate_3d` may upload material or incur charges. Obtain authorization first and use them only for individual standalone objects. |
 
-这些技能名仅举例。查目标 Agent 实际具备的工具和权限，不要求装齐。有资料保密约束时先用本地流程，缺少能力就说明对结果的影响。仅为收集资料无需自动联网或发送素材。
+The named skills are examples. Check the tools and permissions available to the agent handling the task. There is no need to install every option. For confidential material, start with a local workflow and explain how any missing capability affects the result. Gathering references alone does not require going online or sending files elsewhere.
 
-## A　现场接手与版本选择
+## A. Take over a live session and select the baseline
 
-> 用 $blender-studio 接手当前 Blender 协作。先只读检测 Blender、插件与客户端，确认运行的版本、协议、目标文件、场景、活动相机、当前帧和是否有未保存改动。若个人版不可用，优先验证本机已有的 MCP。不要改场景、切视角或保存。告诉我后台制作和实时协作分别能否使用。
+> Use $blender-studio to take over my current Blender session. Start with read-only checks of Blender, the add-on, and the client. Confirm the running versions, protocol, target file, scene, active camera, current frame, and any unsaved changes. If the build from the designated repository is unavailable, first check the existing local MCP installation. Leave the scene, view, and file untouched. Report separately on background processing and live access.
 
-> 这次从我最后认可的 [版本/截图] 接续。先核对前后版本，回到 [指定布局]，只把 [后来确认的节点] 合回来。把参数、源版本和改动理由记在新稿里。不覆盖基线，未授权的分支保持独立。
+> Continue from the last [version or screenshot] I approved. Compare the earlier and later versions, return to [specified layout], and bring back only [details approved since then]. Record the parameters, source version, and reasons for each change in the new revision. Preserve the baseline and keep any unapproved branches separate.
 
-## B　整套空间复刻
+## B. Reconstruct an interior
 
-> 用 $blender-studio 依据 [PDF、平面和编号照片] 复刻可编辑的真实三维室内。目标是 [指定视角 / 可绕看 / 可走到背后]。按页码和图号整理墙角、开口、柜体分格、地面分缝和固定家具的对应关系。先校准标注单位、比例和镜头透视，已知 [尺寸] 优先。缺尺寸和遮挡区写明估算锚点与置信度，有矛盾就列出影响并保留可改参数。
+> Use $blender-studio to build an editable 3D interior from [PDF, floor plans, and numbered photographs]. The model must support [a specified view / orbiting the space / walking behind objects]. Map wall corners, openings, cabinet divisions, floor joints, and fixed furnishings across the references by page and figure number. Start with units, scale, and camera matching. Give priority to [known dimensions]. For missing dimensions and concealed areas, identify the reference used for each estimate and state your confidence. Explain the impact of conflicting references and keep the affected parameters editable.
 >
-> 分层构建壳体、门窗、墙顶收口、木作、家具、软装、灯光与相机。直边、厚度、缝隙、倒角、触地、木纹方向、镜中反射都能经得起 [最近观察距离] 检查。编号相机共用同一份结构。按参考构图输出中性白模、材质灯光版和同画幅对照；遇到冲突先用第二机位定位再修模型。交付 .blend、可追溯资源与复开报告。
+> Organize the building shell, doors and windows, wall and ceiling trim, millwork, furniture, soft furnishings, lights, and cameras into separate collections. At [closest viewing distance], check straight edges, thicknesses, reveals, bevels, floor contact, grain direction, and reflections in mirrors. All numbered cameras must share the same geometry. Match the reference compositions and provide a neutral clay render, a fully shaded and lit render, and comparisons at the same aspect ratio. If views disagree, use a second camera to isolate the cause before changing the model. Deliver the .blend file, assets with documented sources, and a report from reopening the project.
 
-**Agent 内部记录，用实例代替空表。**
+**Internal project notes.** Record specific decisions and how to test them. This example shows the level of detail to keep.
 
-| 部位 | 依据 | 采用值和状态 | 如何证伪 |
+| Element | Evidence | Decision and status | How to test the decision |
 |---|---|---|---|
-| 厨房台面 | 缺实测，仅有两张照片 | 900 mm，临时尺度 | 查门洞和餐桌是否同时对得上，收到实测后重算 |
-| 槽口 | 后补剖面标注 | 净宽 100、净高 80、沿厚 20 mm；底厚暂估 20 mm | 侧面量净空，俯拍确认槽沿在外侧 |
-| 对位镜头 | 第 2 张参考 | 经过第 144 帧，无停留 | 比较 143–145 的世界位移和水平转向，并检查画面边界 |
+| Kitchen countertop | Two photographs, no site measurement | Provisional height of 900 mm to establish scale | Check whether the doorway and dining table both align. Recalculate when the site measurement arrives. |
+| Recessed channel | Dimensioned section supplied later | Clear width 100 mm, clear height 80 mm, rim thickness 20 mm. Base thickness provisionally set to 20 mm. | Measure the clear opening in side view. Check from above that the rim sits on the outside. |
+| Camera match | Reference image 2 | Pass through the matching composition at frame 144 without stopping | Compare world-space travel and pan across frames 143–145. Check all four edges of the frame. |
 
-## C　单机位复拍与局部精修
+## C. Match one view or refine a detail
 
-> 以我当前视口为准，保留画面全高、垂直线、近处遮挡和透视，转为 [2160×3840] 输出。先读取视图与投影矩阵、相机或自由视角状态、视口有效画幅和 shift。目标比例不符时 [优先扩左右 / 居中裁切]，先报改变多少。用门框、桌角、柜顶比对小样，输出同机位成图和误差说明，保持其他相机不变。
+> Match my current viewport for a [2160 × 3840] render. Preserve the full image height, verticals, foreground occlusion, and perspective. First read the view and projection matrices, camera or free-view state, usable viewport bounds, and lens shift. If the aspect ratios differ, [extend the sides first / crop around the center] and report the extent of the change before proceeding. Compare the door frame, table corner, and cabinet top in a test render. Deliver the matched image with a description of any residual error. Leave all other cameras unchanged.
 
-> 只修圈出的餐桌与石材衔接。先辨认它是缺板、空隙、反光还是纹理。若缺木作，就做独立通长收口，检查顶面齐平与两端对接。保留曝光、材质基线和机位，给正面、俯视与最近视角的同机位前后对照。
+> Correct only the circled junction between the dining table and stone surface. Determine whether the issue comes from a missing panel, a gap, a reflection, or a texture. If millwork is missing, add a separate full-length trim piece and check that its top is flush and both ends meet cleanly. Keep the existing exposure, materials, and camera positions. Show matched before-and-after views from the front, from above, and from the closest viewing position.
 
-## D　白模运镜与二次修改
+## D. Animate a clay render and revise the move
 
-> 用最新工程做 13 秒、30 fps、9:16 的白模运镜。第 1 张是起点，第 2 张在第 144 帧经过，第 3 张是落幅。机身走一条连续弧线，视线同时缓慢向右摇。中段不停、不拐直角、无硬切、无变焦，末段允许从第 363 帧稳定。先看三张对照和全程小样。检查转向区间每一帧的平移、方向与遮挡，交付 390 帧无声视频、能改路径的 .blend 和恢复材质说明。
+> Use the latest project to create a 13-second portrait clay render at 30 fps and 9:16. Start on reference 1, pass through the composition in reference 2 at frame 144, and finish on reference 3. Move the camera along one continuous arc while slowly panning right. Keep moving through the middle without sharp right-angle turns, hard cuts, or zooms. The shot can settle at frame 363. Show me the three matched views and a low-resolution preview of the entire move first. Check travel, direction, and occlusion on every frame of the turn. Deliver a silent 390-frame video, a .blend file with an editable camera path, and instructions for restoring the original materials.
 
-> 原版没有问题的首尾保留，只在 [开始至结束帧] 进门时多向左看，露出 [窗、圆孔柜和低位窝]，画面另一边留住 [柱和沙发扶手]。在原路径上平滑叠加摇角，回到原来的速度与构图。删除指定占位模型及它的倒影、投影、实例和旧缓存。核对接回前后各半秒，给改动帧段及新旧对照。
+> Keep the original opening and closing shots intact. Only during [start frame through end frame], pan farther left as the camera enters to reveal [the window, cabinet with circular openings, and low pet bed]. Keep [the column and sofa arm] in view on the opposite side. Blend the additional pan into the existing path, then return smoothly to the original speed and framing. Remove the specified placeholder model, its reflections, cast shadows, instances, and obsolete caches. Inspect the half-second on either side of the rejoin. Identify the affected frame range and show a comparison with the original.
 
-> 继续当前相机动画，在目标窗口配置上方空间总览与橙色相机路径、下方动作编辑器。选中活动相机，显示变换通道和关键帧，停在中间对位帧。说明从头播放、切相机视角和重算路径的方法。不要改镜头或保存全局布局。
+> Continue working with the current camera animation. In the target window, show a scene overview and the orange camera motion path above the Action Editor. Select the active camera, show its transform channels and keyframes, and leave the playhead on the intermediate reference frame. Explain how to play from the start, switch to camera view, and recalculate the path. Preserve the camera move and leave the global workspace defaults unchanged.
 
-## E　从白模转成片
+## E. Finish an approved clay render
 
-> 以通过的 [工程、镜头和帧段] 为基线，只恢复材质和照明。先对同帧的主体占画、门窗反射和细节层次，确认相机、帧率、画幅、时间重映射和切点都没动。先渲代表帧估时间与剩余空间，再出 [PNG/EXR 序列] 和 [MP4 规格]。整段解码，核对总帧数、时间戳、意图外停顿、穿模、闪烁和收尾。交付可复开的工程、预览、成片和未核实项。
+> Use the approved [project, shot, and frame range] as the baseline. Restore only materials and lighting. Compare subject coverage, door and window reflections, and the visibility of fine detail at matching frames. Confirm the camera, frame rate, aspect ratio, time remapping, and cuts are unchanged. Render representative frames to estimate time and disk requirements, then produce [PNG or EXR sequence] and [MP4 specifications]. Decode the entire video. Verify frame count and timestamps, check for unexpected pauses, clipping through geometry, and flicker, and review the ending. Deliver a project that reopens correctly, a preview, the final video, and a list of anything still unverified.
 
-## F　两种漫游委托
+## F. Choose a walkthrough or a panoramic tour
 
-> 我希望在 Blender 里亲自走动。保留材质识别度和天光，另建流畅浏览版，从 [餐厅] 的平视位置进入。检查门洞净空、转角和近处墙顶接缝，说明实际硬件与视口表现、如何开始行走、恢复和退出。不要只发视频。
+> I want to walk through the space myself in Blender. Save a separate version optimized for smooth navigation. Keep the materials recognizable and preserve the daylight. Start at eye level in [the dining room]. Check doorway clearance, turns, and wall-to-ceiling joints at close range. Report the hardware and actual viewport performance. Explain how to enter Walk Navigation, restore the starting view, and exit. Include the navigable project even if you supply a video.
 
-> 我优先要离线画质，接受固定点点击切换。按平面列站位、初始方向和邻接点。先小图查每点六向、镜面和接缝，再渲目标分辨率的 2:1 全景。给离线入口和方向跳转，验证每个空间能进去也能回来，保留渲染工程。
+> My priority is high-quality offline viewing, and I’m comfortable clicking between fixed viewpoints. Mark the viewpoints, initial viewing directions, and connections on a floor plan. Use small previews to inspect all six directions, mirrors, and seams at every point. Then render 2:1 panoramas at the target resolution. Provide a way to launch the tour offline and directional links between viewpoints. Verify that every space is reachable and has a working return path. Keep the Blender render project.

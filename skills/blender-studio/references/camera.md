@@ -1,63 +1,63 @@
-# 室内摄影机与连续运镜
+# Interior cinematography and continuous camera moves
 
-已有三维锚点时用[机位反求](alignment.md)。已确定起点、经过点和终点时用[自定义路径生成器](camera-path.md)，再按[逐帧验收](quality.md)检查运动与几何。
+Use [camera matching](alignment.md) when you have known 3D landmarks. When you know the start, intermediate, and end positions, use the [custom camera path generator](camera-path.md), then [inspect the motion and geometry frame by frame](quality.md).
 
-按任务选读。先定构图，再选轨道、设计速度和视线，最后在重开的工程与解码后的画面中验收。可直接给 Agent 的分镜提示词与实测数据见 [运镜案例](motion-cases.md)。
+Start with the composition. Choose a path, set the speed profile and viewing direction, and verify the result in both the reopened project and the decoded video. The [camera movement case studies](motion-cases.md) include reusable shot briefs and measurements from completed projects.
 
-## 1　把要求转成可以验收的镜头
+## 1. Turn the brief into a shot you can verify
 
-把用户原话保留在镜头表里，额外列出 **时间、眼位、画面焦点、遮挡关系、哪些量可以变**。分清“经过这张图的构图”和“在这个时间点停留”。若用户只要求调整局部，先从当前认可版本逐帧取样，不用预览稿的旧坐标。
+Keep the client's original wording in the shot list. Add **timing, camera position, point of interest, occlusion, and the parameters you can change**. Distinguish a composition the camera should pass through from a pose it should hold at a specific time. For a local revision, sample the current approved version frame by frame. Discard coordinates from superseded previews.
 
-| 用户说法 | 实际控制 | 在画面里找什么 |
+| Direction | Camera controls | What to look for |
 | --- | --- | --- |
-| 右移、横移 | 镜心沿机身右轴平移，朝向按约定锁定 | 前景相对后景产生视差 |
-| 向右摇 | 水平视线右转，可与位移独立发生 | 原构图向左出画，右边内容入画 |
-| 边移边摇，中间经过第二张 | 位置走连续弧线，视线另设曲线，中间位置切线留速 | 中段每一步同时平移和转向，无原地等待 |
-| 后拉时追住展架 | 沿负前轴退，叠加横移和跟随视线 | 展架缩小，周围环境展开，前景关系改变 |
-| 从隔断左侧绕开 | 围绕支点走圆弧或近似圆弧 | 隔断边缘扫过，远处圆镜逐步露全 |
-| 进门时再多看一眼左边，后面照旧 | 原轨道上局部加转向权重，必要时局部提前沿轨进度 | 指定窗、柜门或孔洞清楚入画，改动后接回原镜头 |
-| 在 Blender 里看路线和关键帧 | 配置轨道、物体运动路径与动作编辑器 | 打开工程能选中、拖动、重算并核对轨道 |
+| Truck right or move laterally | Translate the camera center along the camera's right axis. Lock orientation as requested. | Foreground objects shift relative to the background. |
+| Pan right | Rotate the viewing direction to the right, independently of translation. | The original composition exits on the left as new elements enter from the right. |
+| Move and pan through the second reference view | Follow a continuous arc. Animate orientation separately and maintain a nonzero tangent velocity through the intermediate point. | Position and orientation change together on every step through the middle section. |
+| Pull back while keeping the display in view | Move backward along the negative forward axis, adding lateral travel and tracking the display. | The display becomes smaller as more of the room comes into view and foreground relationships change. |
+| Arc around the left side of the partition | Follow a circular or near-circular path around a pivot. | The partition edge moves across the frame, gradually revealing the entire round mirror beyond. |
+| Look farther left on entry, then resume the original shot | Blend in a local pan along the original path. Advance the camera along the path locally if necessary. | The specified window, cabinet door, or opening is clearly visible before the shot rejoins the original move. |
+| Show the path and keyframes in Blender | Set up the path, object motion path display, and Action Editor. | On reopening, you can select and move controls, recalculate the motion path, and verify the trajectory. |
 
-若要求“一镜到底”，同时检查每帧的活动相机、绑定相机的时间标记、视频序列编辑器（VSE）、合成器、外部剪辑点。单台相机也能瞬移。若用户要求硬切，明确切点前后的两帧，按剪辑意图验收。
+For a continuous take, check the active camera at every frame, timeline markers bound to cameras, the Video Sequence Editor (VSE), the compositor, and any cuts made outside Blender. Even a single camera can jump between positions. For a requested hard cut, identify the two frames on either side and assess them against the editorial intent.
 
-### 首轮提示词
+### First-pass brief
 
-> 基于当前认可的工程副本做一镜到底。先识别目标场景、活动相机、帧率、镜头参数和有动画的物件，保留未授权改动的部分。将参考图编号为 A、B、C，逐张列出必须看全的物件、左右边距、前景遮挡和地平线位置。给出起点、经过点、终点及各段速度。先出同画幅的三张构图图，再补转折前后和遮挡最重的一帧，检查真实视差和碰撞后继续做低清连续预览。保留可编辑相机、时间标记和曲线，交付时说明有哪些地方依赖估计。
+> Build a continuous take in a copy of the approved project. Identify the target scene, active camera, frame rate, lens settings, and animated objects. Preserve everything outside the authorized scope. Label the references A, B, and C. For each, record which objects must appear in full, the left and right margins, foreground occlusion, and horizon height. Specify the start, intermediate, and end positions and the speed of each segment. Render three views at the delivery aspect ratio, then include frames on either side of the turn and the frame with the greatest occlusion. Check parallax and collisions before creating a continuous low-resolution preview. Keep the camera, markers, and curves editable, and identify estimates at handoff.
 
-## 2　先把透视和画幅锁住
+## 2. Lock perspective and framing
 
-1. **确定画框**。记录最终宽高、像素长宽比、输出百分比、渲染边界与裁切、场景单位、焦距、传感器适配、移轴、近远裁剪和景深。先按最终纵横比拟合。缩放相机视窗预览不会改变输出画面。
-2. **约定方向**。Blender 相机局部 `-Z` 朝前，`+Y` 向上，`+X` 向右。取求值后的世界旋转 `q`，世界右轴为 `q @ Vector((1,0,0))`，前轴为 `q @ Vector((0,0,-1))`。旋转中的相机要逐帧重算这两个轴。“向画面右后方”可用步进向量在两个轴上的点积分别为正、负来核对。世界 X 增大不必然是画面右移。
-3. **定焦校准**。透视相机、方形像素且明确传感器适配轴时，`焦距 = 适配轴传感器尺寸 / (2 tan(同轴视场角/2))`。例，竖向适配、高 25.964 mm、竖向视角 40.019° 约为 35.65 mm。同样的焦距换到水平适配会改变竖屏取景。遇到 AUTO、非方形像素或移轴，用实际场景的 `camera.data.view_frame(scene=scene)` 与投影复核，不直接套数值。
-4. **反求眼位**。每张图选跨近、中、远景的固定锚点，如柱脚、柜角、窗框交点、凳脚。先按尺度和消失线定主方向及机高，再调前后与左右距离，最后微调移轴和焦距。竖线平行的建筑图优先保持相机接近水平，用移轴整理上下留白。只追几条平行线会留下焦距和距离的多解性，用近景遮挡淘汰错误解。
-5. **量构图偏差**。用 `bpy_extras.object_utils.world_to_camera_view(scene, cam, P)` 投影世界点。左下角为原点，换到左上像素系为 `(x·W, (1−y)·H)`。检查正深度、裁剪范围、是否落在画幅内以及首个射线命中对象。多图拟合时保持模型和共用镜头参数一致，按重要度比较加权像素误差，另报最大偏差。投影在框内仍可能被柱子挡住。
-6. **景深单独处理**。对焦固定世界点 `T` 时，轴向距离取 `(T−眼位)·前轴`，须在相机前方。可设对焦物体，或逐帧计算并验证。焦距控制视角，对焦距离控制清晰平面。低清预演先关景深与运动模糊，正式输出前按意图恢复、复核遮挡。
+1. **Define the frame.** Record final width and height, pixel aspect ratio, resolution percentage, render region and crop, scene units, focal length, sensor fit, lens shift, near and far clipping distances, and depth of field. Match the final aspect ratio first. Zooming the camera view in the viewport leaves the rendered frame unchanged.
+2. **Define the axes.** In Blender camera space, local `-Z` points forward, `+Y` points up, and `+X` points right. Given the evaluated world rotation `q`, compute the right axis in world space as `q @ Vector((1,0,0))` and the forward axis as `q @ Vector((0,0,-1))`. Recompute both for every frame of a rotating camera. For a move back and to camera right, the step vector should have a positive dot product with the right axis and a negative dot product with the forward axis. Increasing world X alone does not establish screen direction.
+3. **Calibrate a fixed focal length.** For a perspective camera with square pixels and an explicit sensor fit axis, use `focal length = sensor dimension on the fit axis / (2 tan(field of view on that axis / 2))`. For example, vertical fit with a 25.964 mm sensor height and a 40.019° vertical field of view gives about 35.65 mm. Switching to horizontal fit at the same focal length changes portrait framing. For AUTO fit, nonsquare pixels, or lens shift, verify the result with `camera.data.view_frame(scene=scene)` and point projections in the actual scene.
+4. **Solve for eye position.** Choose fixed landmarks in the foreground, middle distance, and background of each image. Column bases, cabinet corners, window frame intersections, and stool feet work well. Use scale and vanishing lines to set the primary viewing direction and camera height. Adjust depth and lateral position, then refine lens shift and focal length. For architectural views with parallel verticals, keep the camera close to level and use lens shift to adjust headroom and the lower margin. A few parallel lines can admit multiple combinations of focal length and distance. Reject inconsistent solutions using foreground occlusion.
+5. **Measure framing error.** Project a world point with `bpy_extras.object_utils.world_to_camera_view(scene, cam, P)`. Convert normalized coordinates with a bottom-left origin to top-left pixel coordinates using `(x·W, (1−y)·H)`. Check positive depth, clipping limits, frame bounds, and the first object hit by the ray. When matching multiple views, keep the model and shared lens parameters consistent. Compare pixel errors weighted by landmark importance and report the largest error separately. A column can still hide a point that projects inside the frame.
+6. **Set depth of field separately.** For a fixed world target `T`, the axial focus distance is `(T−eye)·forward`. The target must be in front of the camera. Assign a focus object or calculate and verify the distance at every frame. Focal length controls the field of view, while focus distance sets the plane of sharp focus. Disable depth of field and motion blur for early low-resolution previews. Restore the intended settings and recheck occlusion before final output.
 
-## 3　匹配轨道和节奏
+## 3. Match the path and timing
 
-### 帧号与时长
+### Frame numbers and duration
 
-实际帧率 `r = fps / fps_base`。连续逐帧输出从 `F0` 到 `F1`，总帧数 `N = F1−F0+1`，片长 `N/r`，帧 `F` 的起始时间是 `(F−F0)/r`。30 fps 片段 F1 到 F390 共 13 秒，F390 起于 12.9667 秒。若 F363 已到终点，尾部含 28 张静态画面，最后一小步是 F362→363。工程帧步长、外部补帧或拼接变速会打破这一对应。
+The effective frame rate is `r = fps / fps_base`. Rendering every frame from `F0` to `F1` inclusive produces `N = F1−F0+1` frames, with a duration of `N/r` seconds. Frame `F` begins at `(F−F0)/r` seconds. At 30 fps, F1 through F390 run for 13 seconds, and F390 starts at 12.9667 seconds. If the camera arrives at F363, the end contains 28 stationary frames. The last step is F362→363. A nonunit frame step, external frame interpolation, or retiming during editing changes this correspondence.
 
-### 三种实际搭法
+### Three ways to build the move
 
-**直线推进**　用 `P = A + s(B−A)`。X、Y、Z 共用同一条归一化进度 `s`，按需锁机高。相机可以斜看，视线与移动方向无需平行。逐点求到直线的垂距，若横向漂移，检查不同通道的贝塞尔手柄、父级变换与约束。
+**Straight dolly.** Use `P = A + s(B−A)`. Drive X, Y, and Z with the same normalized progress parameter `s` and lock camera height if needed. The camera can look obliquely across the direction of travel. Measure each position's perpendicular distance from the line. For lateral drift, check the Bézier handles on each channel, parent transforms, and constraints.
 
-**等角圆弧**　已知平面起终点 A、B 和带符号圆心角 θ（弧度，世界 +Z 逆时针为正）。令 `d=B−A`，`n=(-d.y,d.x)/|d|`，圆心 `O=(A+B)/2+n·|d|/(2 tan(θ/2))`。在 O 建无缩放 Empty，将新相机置于父级局部偏移 `A−O`，父物体 Z 从 0 线性转至 θ，机高另插值。若要视线独立，补偿父级旋转或让另一个控制器负责朝向。θ 接近零时改直线，重合端点或整圈则另给圆心半径。确认转向符号与遮挡物横向运动。
+**Circular arc at constant angular speed.** Given planar endpoints A and B and a signed central angle θ in radians, take counterclockwise rotation about world +Z as positive. Set `d=B−A` and `n=(-d.y,d.x)/|d|`. The center is `O=(A+B)/2+n·|d|/(2 tan(θ/2))`. Create an Empty at O with unit scale. Parent a new camera to it at local offset `A−O`. Rotate the parent linearly about Z from 0 to θ and interpolate camera height separately. For independent aim, compensate for the parent's rotation or use a separate orientation control. Use a straight line when θ approaches zero. For coincident endpoints or a full revolution, specify the center and radius directly. Verify the direction of rotation and the lateral movement of foreground occluders.
 
-**经过三张构图的空间弧线**　设起终点 A、C，中途要求经过 B。先在平面给起、终切向单位向量 `d0,d1`，取内部参数 `0<q<1`，`v=1−q`。三次贝塞尔控制点取 `A,A+h·d0,C−j·d1,C`。解下式求 h、j。
+**A 3D arc through three reference views.** Start at A, pass through B, and end at C. In plan view, choose unit tangent vectors `d0,d1` at the start and end. Pick an interior parameter `0<q<1` and set `v=1−q`. Use cubic Bézier control points `A,A+h·d0,C−j·d1,C`. Solve the following equation for h and j.
 
 ```text
 [3v²q·d0, −3vq²·d1] [h,j]ᵀ = B − (v³+3v²q)A − (3vq²+q³)C
 ```
 
-先解 XY，Z 可用穿过三点高度的二次曲线。若切线平行、解出负长度或发生回环，调整 q 与切向，或改两段共享切线的曲线。B 是经过点，直接把 B 当控制柄通常不会穿过它。要在 Blender 里直接编辑 B，可在 q 处做 de Casteljau 分割，依次对相邻控制点线性插值得 Q0..2、R0..1、B，中间锚点手柄为 R0、R1。这样分段不会引入新拐角。
+Solve XY first. A quadratic through the three heights can supply Z. If the tangents are parallel, the solution gives negative lengths, or the path loops, adjust q and the tangents or use two curves with a shared tangent. B is a point on the path. A curve will rarely pass through B if you use it directly as a control handle. To make B editable in Blender, split the curve at q using de Casteljau's algorithm. Interpolate successive pairs of adjacent control points to obtain Q0..2, then R0..1, then B. Use R0 and R1 as the handles of the intermediate knot. This preserves the original tangent through the split.
 
-### 从几何参数换成时间
+### Map curve position to time
 
-沿曲线密采样，累加弦长得到单调表 `u → L(u)`。用时间进度 `s(t)` 反查 `L(u)=s·总长` 得到直接采样的位置。加密到机位误差满足当前输出的容差。B 的路程占比是 `L(q)/总长`，通常不等于 q。使用 Follow Path 时先核对 Blender 求值位置与目标表，若约束已按路程取样就直接驱动 `offset_factor=s`，避免重复重参数化。
+Sample the curve densely and accumulate chord lengths to create a monotonic lookup table `u → L(u)`. Given progress `s(t)`, invert `L(u)=s·total_length` to sample the position directly. Increase the sampling density until the camera position error is within tolerance for the intended output. The fraction of the path traveled at B is `L(q)/total_length`, which usually differs from q. With Follow Path, first compare Blender's evaluated positions with the target table. If the constraint already samples by distance, drive `offset_factor=s` directly to avoid reparameterizing the path twice.
 
-需要短起步、长匀速、短减速时，设运动总间隔数 D，加减速各 a、b 个间隔，`a,b>0` 且 `a+b≤D`。用 `t=当前帧−起动帧`，`E=D−(a+b)/2`。线性加减速所对应的归一化位移为
+For a short acceleration, a long cruise, and a short deceleration, let D be the total number of moving intervals. Allocate a intervals to acceleration and b to deceleration, with `a,b>0` and `a+b≤D`. Set `t=current_frame−start_frame` and `E=D−(a+b)/2`. With linear speed ramps, normalized displacement follows this piecewise function.
 
 ```text
 t ≤ 0          0
@@ -67,27 +67,27 @@ D−b < t < D    1 − (D−t)² / (2bE)
 t ≥ D          1
 ```
 
-匀速段速度为 `总长·r/E`。若需要匀速贯穿首尾，直接线性插值。局部叠加转向可用 `S(x)=6x⁵−15x⁴+10x³`，先把 x 夹到 [0,1]。中途经过的每个锚点都做完整缓入缓出会造成逐点停顿。
+Cruising speed is `total_length·r/E`. For constant speed from start to finish, interpolate linearly. To blend in a local turn, clamp x to [0,1] and use `S(x)=6x⁵−15x⁴+10x³`. A full ease-in and ease-out at each intermediate waypoint brings the camera to a stop at every point.
 
-### 把视线从位置里拆出来
+### Control aim independently of position
 
-- 定点看向目标，以 `(目标−眼位).to_track_quat('-Z','Y')` 为起点。接近垂直俯视时另指定稳定上方向。绕过 ±180° 先展开角度，或让相邻四元数保持同一半球。
-- 从近物扫向远物，线性拖动目标点可能在近处猛甩。逐帧换算两个目标相对于当前机位的水平角和仰角，再按时间权重走最短角差。控制横滚，静帧看竖线，低清视频看转速。若出现相机与主体一起抢动作，让机位先停、视线减速，等主体落稳再扫向下一处。
-- 要模拟成人手持，先做无起伏的稳定路径。按步行阶段渐入、渐出几毫米的垂向起伏，停步后归零。不要自行加入随机滚转、焦距呼吸或抖动。是否使用变焦服从用户的镜头要求。
+- To look at a fixed target, start with `(target - eye).to_track_quat('-Z','Y')`. Specify a stable up direction for a near-vertical overhead shot. When crossing ±180°, unwrap the angles or keep adjacent quaternions in the same hemisphere.
+- A linear target move from a near object to a distant object can produce a sudden pan near the camera. At each frame, calculate both targets' azimuth and elevation relative to the current camera position. Blend over time along the shortest angular difference. Control roll, inspect verticals in still frames, and assess turning speed in a low-resolution preview. If the camera move competes with the subject's action, bring the camera to a stop, slow its pan, and wait for the subject to settle before looking elsewhere.
+- For a handheld shot at adult eye level, first build a stable path without vertical oscillation. Ease in a few millimeters of vertical motion in time with the gait, ease it out, and return to zero when walking stops. Avoid adding unrequested random roll, lens breathing, or shake. Follow the brief on zooming.
 
-## 4　在 Blender 里保留可编辑性
+## 4. Keep the shot editable in Blender
 
-1. 在副本里分别保留定位用 Empty、动画相机、可编辑曲线和标记。复用旧相机时检查父级、父级逆矩阵、驱动、约束、NLA 和共享相机数据。需要独立调焦距时先复制数据块。旧项目中用于切换样册摆位的动画会在延长时间线后移动家具，只在新场景中冻结已确认的摆位，保留原动作。
-2. 三维曲线可用 Bezier，检查可见与渲染分辨率。新的无父级相机使用 Follow Path 约束，目标为轨道，启用 Fixed Position，若另控视线则关闭 Follow Curve。先把额外局部偏移归零，检查 F1。优先让轨道对象保持单位缩放，避免意外叠加尺度。插入约束 `offset_factor`、相机水平与俯仰，以及必要的相机数据关键帧。
-3. 稀疏关键帧可保持速度连续。对帧 f、值 y、每帧斜率 m 的贝塞尔关键点，左右手柄设置 FREE。左右各用相邻帧距的三分之一 `l,r`，手柄取 `(f−l,y−ml)` 和 `(f+r,y+mr)`。经过点两边斜率相等，保持段两端斜率归零。改完调用 `fc.update()`。若朝向按路程定义，角度关键点的每帧斜率为 `d角度/ds × ds/df`，写入时注意弧度。
-4. 查询动作时先看 `owner.animation_data`。在已测试的 Blender 5.2 分层动作中，逐层逐 strip 找与 `ad.action_slot` 对应的 `strip.channelbag(ad.action_slot)`，跳过无此接口或返回空值的项，再查 `bag.fcurves`。约束路径由 `constraint.path_from_id('offset_factor')` 生成。旧版可探测 `action.fcurves`。轨道进度常挂在相机物体，焦距和对焦距离常挂在相机数据，圆弧旋转可能挂在父级 Empty。
-5. **想看相机怎么走**。先确认用户要看的文件、窗口和场景，保留其他未保存窗口。上半区用 3D 视图，斜俯正交，选中活动相机，开叠加层、额外物体与运动路径。在物体菜单找 Motion Paths → Calculate，按场景帧范围计算。遮挡严重可在局部视图内仅保留相机与参照墙、家具，或开启相机 In Front。不要为看路线改动正式渲染可见性。
-6. 下半区使用摄影表 → 动作编辑器，展开运动和朝向通道，Home 框选全时段。曲线编辑器用于调速度与切线。看不到关键帧时检查仅显示选中项、当前动作槽、焦距是否在数据块、相机是否被父级驱动。小键盘 0 切相机画面，关闭“锁定相机到视图”防误改。运动路径是缓存，改轨道后更新。编辑曲线控制点改空间，改动作曲线调时间。
-7. 通过 MCP 操作界面时限定正确的 `window/screen/area/region`，运算符用 `bpy.context.temp_override`，界面重排后重新取区域。后台模式只准备工程数据与说明。若承诺“打开即见”，需另存、重开并核对载入界面选项和真实窗口，现场临时布局不能当成交付文件已保存。
+1. In a project copy, keep positioning Empties, the animated camera, editable curves, and markers separate. Before reusing a camera, check its parent, parent inverse matrix, drivers, constraints, NLA tracks, and shared camera data. Duplicate the data-block before adjusting focal length independently. In older catalog projects, extending the timeline may trigger animation that rearranges furniture. Freeze the approved layout only in the new scene and retain the original actions.
+2. For a 3D Bézier path, check both viewport and render resolution. Give a new, unparented camera a Follow Path constraint targeting the path. Enable Fixed Position and disable Follow Curve if you control aim separately. Zero any extra local offsets and check F1. Keep the path object at unit scale where possible to prevent compounded scaling. Keyframe the constraint's `offset_factor`, the camera's pan and tilt, and any required properties on the camera data-block.
+3. Sparse keys can maintain continuous speed. For a Bézier key at frame f with value y and slope m per frame, set both handle types to FREE. Let `l,r` be one-third of the frame intervals to the preceding and following keys, respectively. Place the handles at `(f−l,y−ml)` and `(f+r,y+mr)`. Match slopes on either side of a pass-through point and set the slope to zero at both ends of a hold. Call `fc.update()` after editing. If orientation is a function of distance, the slope of an angular key per frame is `dangle/ds × ds/df`. Write angles in radians.
+4. Inspect `owner.animation_data` first. With layered actions in the tested Blender 5.2 build, visit each layer and strip. Find the channel bag for `ad.action_slot` using `strip.channelbag(ad.action_slot)`, skip unsupported strips or empty results, and inspect `bag.fcurves`. Build the constraint data path with `constraint.path_from_id('offset_factor')`. Older versions may expose `action.fcurves`. Path progress usually belongs to the camera object. Focal length and focus distance usually belong to the camera data-block. An orbit may be animated on a parent Empty.
+5. **Show the camera path.** Confirm the requested file, window, and scene. Preserve any unsaved work in other windows. Use an oblique overhead orthographic view in the upper 3D Viewport. Select the active camera and enable Overlays, Extras, and Motion Paths. Choose Object → Motion Paths → Calculate and use the scene frame range. For a crowded view, isolate the camera and reference walls or furniture in Local View, or enable In Front on the camera. Preserve final render visibility settings.
+6. Open the Dope Sheet in the lower area and switch to the Action Editor. Expand the travel and orientation channels and press Home to frame the full range. Use the Graph Editor for speed and tangent adjustments. If keys are missing, check Only Show Selected, the current action slot, the camera data-block for lens keys, and the parent for inherited motion. Press Numpad 0 for camera view and disable Camera to View to avoid accidental changes. Motion paths are cached, so update them after edits. Edit path control points to change the route and F-curves to adjust timing.
+7. For MCP interface operations, target the correct `window/screen/area/region` and use `bpy.context.temp_override` for operators. Reacquire editor areas after rearranging the layout. Background mode can prepare project data and instructions. To promise a ready-to-view workspace, save a copy, reopen it, and verify Load UI and the actual window. A temporary layout in a live session gives no assurance that the delivered file preserves it.
 
-## 5　逐帧检查与成片复核
+## 5. Inspect each frame and review the encoded shot
 
-常规检查先运行 [inspect_scene.py](../scripts/inspect_scene.py) 并加 `--motion`，读取逐帧位姿、切换、停留候选和峰值。若要区分左摇、右摇或测很小的转角，再用下列代码在后台打开副本执行。适用于活动场景、透视摄影机、按帧连续采样的工程。输出为当前帧、相机、上一帧至本帧的速度（m/s）、总角速度与有符号右摇速度（°/s）、焦距（mm）。相机接近垂直朝向时水平角不稳定，改看画面锚点与总角速度。
+For routine checks, run [inspect_scene.py](../scripts/inspect_scene.py) with `--motion`. Inspect the frame poses, camera switches, possible holds, and peak values. To distinguish left and right pans or measure very small rotations, run the following code on a copy opened in background mode. It assumes an active scene with a perspective camera and consecutive frames. Each row gives the frame number, camera name, speed from the preceding frame in m/s, total angular speed and signed rightward pan rate in °/s, and focal length in mm. When the camera points nearly straight up or down, heading becomes unstable. Use screen landmarks and total angular speed in that case.
 
 ```python
 import bpy, math
@@ -95,7 +95,7 @@ from mathutils import Vector
 
 s = bpy.context.scene
 fps = s.render.fps / s.render.fps_base
-scale = s.unit_settings.scale_length  # 沿用工程约定，确认 1 BU 的实际长度
+scale = s.unit_settings.scale_length  # Verify the real-world length of 1 BU in this file.
 saved = (s.frame_current, s.frame_subframe)
 prev = None
 try:
@@ -108,7 +108,7 @@ try:
         p = M.translation.copy() * scale
         q = M.to_quaternion().normalized()
         axis = q @ Vector((0, 0, -1))
-        yaw = math.atan2(axis.x, axis.y)  # 从世界 +Y 向 +X 为正
+        yaw = math.atan2(axis.x, axis.y)  # Positive from world +Y toward +X.
         if prev:
             p0, q0, y0 = prev
             dist = (p - p0).length
@@ -125,7 +125,7 @@ finally:
     s.frame_set(saved[0], subframe=saved[1])
 ```
 
-- **断点**。画出速度、角速度、焦距和主体屏幕坐标，标出意外零速、反向、尖峰与停留漂移。若轨道约束生效，`cam.location` 可能全为零，必须看求值世界矩阵。靠近接缝、门槛、快速动作及运动模糊范围，用 `frame_set(整数帧, subframe=小数)` 加密。
-- **穿越**。对实际求值后的几何做最近距离或 BVH 检查。除了镜心，也看近裁剪矩形四角和边，必要时用包含该矩形的球做保守检查。人行路线增加从近地到头顶的垂直扫描、中心和两侧向下的地面射线。动画物体、实例和修改器需按变化重新求值。采样未撞不能证明连续碰撞绝对不存在。
-- **可见性**。按相机画框从近裁面发射网格射线，按首个可见表面估算占比，重点物体加轮廓采样。注明玻璃是跳过还是计入。透射、镜面反射、透明节点、阴影和景深必须另看真实渲染。稀疏网格的一条未命中要检查相邻像素和对应帧。
-- **视频**。先用同画幅低清预览原速看完整节奏，再看首尾、经过点、最窄处、遮挡变化、接缝和动作峰值。最终编码后完整解码，检查时长、帧数、时间戳、音轨、色偏、运动段意外重复、停留段漂移和相邻帧亮度跳变。计划中的停留和淡出单独判定。局部重渲应覆盖快门时域与插值影响范围，检查两侧切回旧帧的邻帧差和连续画面。
+- **Discontinuities.** Plot linear and angular speed, focal length, and the subject's screen coordinates. Flag unexpected stops, reversals, spikes, and drift during holds. With a path constraint, `cam.location` can remain zero throughout the shot. Inspect the evaluated world matrix. Use `frame_set(integer_frame, subframe=fraction)` for finer samples around edits, thresholds, fast action, and the motion blur exposure interval.
+- **Collisions.** Check the evaluated geometry using nearest-distance queries or a bounding volume hierarchy (BVH). Include the camera center and the corners and edges of the near clip rectangle. For a conservative test, enclose the rectangle in a sphere. For walking routes, scan vertically from near the floor to head height and cast downward floor rays along the centerline and on both sides. Reevaluate animated objects, instances, and modifiers as they change. Collision-free samples cannot rule out every collision between samples.
+- **Visibility.** Cast a grid of rays from the near clip plane across the camera frame. Estimate coverage by the first visible surface and sample the silhouettes of important objects more densely. Record whether glass counts as an obstruction. Verify transmission, mirror reflections, transparency nodes, shadows, and depth of field in actual renders. If a ray misses on a sparse grid, inspect adjacent pixels and the corresponding frames.
+- **Video.** Watch a low-resolution preview at the final aspect ratio and normal speed to judge the entire shot's pacing. Review the start and end, intermediate views, tightest passages, changes in occlusion, edits, and peaks of action. Fully decode the final encode and check duration, frame count, timestamps, audio tracks, color shifts, unexpected repeats during motion, drift during holds, and brightness jumps between adjacent frames. Evaluate intended holds and fades separately. For partial rerenders, cover the shutter interval and the full range affected by interpolation. Check adjacent-frame differences and continuous playback across both joins with the original footage.

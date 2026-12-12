@@ -1,128 +1,128 @@
-# 六组运镜与修订实例
+# Six case studies in camera movement and shot revision
 
-下面是从历史工程、机位曲线、重开核验与视频解码记录提炼的案例。参数属于各自的画幅、模型与任务，提示词为可复用改写。更换场景后重测尺度与可见性。计算方法和编辑器操作见 [室内摄影机与连续运镜](camera.md)。可运行的 [演示工程生成器](../scripts/studio_demo.py) 用独立场景演示可编辑的相机位置与朝向关键帧，案例 A 则用 Follow Path 曲线约束。
+These cases draw on earlier project files, camera curves, checks on reopened scenes, and video decoding reports. Each set of parameters belongs to a specific frame format, model, and brief. The sample briefs are adapted for reuse. Remeasure scale and visibility when changing scenes. For calculations and editor controls, see [Interior cinematography and continuous camera moves](camera.md). The [demo scene generator](../scripts/studio_demo.py) demonstrates editable camera position and rotation keys in a separate scene. Case A uses a Follow Path constraint.
 
-## A　13 秒客厅长弧，经过三张参考图
+## A. A 13-second living room arc through three reference views
 
-> 在白模客厅里做 9∶16、13 秒、30 fps 的单镜头。以镜墙和沙发开场，镜心持续右移，沿弧线一边移动一边向右摇，经过展架参考机位，再向右后方拉开。第二张参考图只规定经过的构图。保留第一张和最后一张的机位、透视与尾部停留。给我原生可编辑轨道、三个定位标记、动作编辑器和预览片。检查中段有没有先停再摇、镜头有没有反向或偷变焦。
+> Create a single 9:16 shot in a clay render of the living room, lasting 13 seconds at 30 fps. Open on the mirrored wall and sofa. Keep the camera moving to the right along an arc as it pans right, pass through the view of the display shelves, then pull back and to camera right. Use the second reference only to define the composition as the camera passes through. Preserve the first and last camera positions, their perspective, and the final hold. Deliver a native editable path, three reference markers, an Action Editor view, and a preview video. Check for a stop before the pan, any reversal, and any unintended change in focal length.
 
-**为何重做**　初稿 F1–117 平移，F117–186 原地摇，F186–363 继续后拉，F363–390 停稳。单镜头条件成立，但中间 69 个间隔停止平移，观众能看出三个动作依次发生。修订把三张图作为同一轨道的空间约束，重新排经过时间。
+**Reason for the revision.** The first pass translated on F1–117, panned in place on F117–186, continued pulling back on F186–363, and held on F363–390. Although the entire shot was continuous, the 69 intervals without translation made the three movements feel separate. The revision treated the three reference views as spatial constraints on a single path and retimed the intermediate view.
 
-**解法**　竖向适配，传感器高约 25.964 mm，固定 35.65 mm，竖向视角约 40.02°，1080 × 1920。按三次贝塞尔解算，中间参数 q 取 0.40，首尾平面切线从世界 +X 逆时针量取 +22° 与 −123°。实际中点路程占比约 39.44%。按弧长排速度，视线通过单独的水平与俯仰通道控制。下表列出真实工程的事件和取整后的数值。
+**Camera and path.** The shot used vertical sensor fit, a sensor height of about 25.964 mm, a fixed 35.65 mm lens, a vertical field of view of about 40.02°, and a 1080 × 1920 frame. The cubic Bézier solution placed the intermediate view at parameter q = 0.40. The start and end tangents in plan view measured +22° and −123° counterclockwise from world +X. The intermediate view fell at about 39.44% of the actual path length. Speed was mapped by arc length, with separate pan and tilt channels controlling aim. The table gives rounded measurements from the project.
 
-| 帧 | 机位或进度 | 动作 |
+| Frame | Path progress | Camera action |
 | --- | --- | --- |
-| F1 | 0% | 镜墙与沙发，开始柔和起步 |
-| F10.84 附近 | 1.41% | 短加速结束，进入约 0.758 m/s 的平台 |
-| F144 | 39.44% | 通过原先 F186 的第二张构图，机位和朝向同时命中 |
-| F349 | 98.00% | 开始减速，仍在右摇 |
-| F363–390 | 100% | 末张构图保持 28 帧，约 0.93 秒 |
+| F1 | 0% | Ease into the move on the mirrored wall and sofa. |
+| Around F10.84 | 1.41% | Finish the short acceleration and settle at about 0.758 m/s. |
+| F144 | 39.44% | Pass through the second reference composition, matching both position and orientation from the original F186. |
+| F349 | 98.00% | Begin decelerating while still panning right. |
+| F363–390 | 100% | Hold the final composition for 28 frames, about 0.93 seconds. |
 
-**验收**　实际轨迹约 8.846 m，首尾直线距离约 5.414 m。对比旧版中段 F117–186，修订后 69/69 个间隔同时发生位移和右摇，行进约 1.743 m，右摇约 11.80°。整段右摇约 37.89°，无反向回摆，焦距不变。F144 和旧 F186 对齐，若拿新旧 F186 相比，眼位反而差约 1.04 m。固定时码的项目要先确认能否重新排时。
+**Verification.** The camera traveled about 8.846 m along the path. The straight-line distance between endpoints was about 5.414 m. Across the original middle section, F117–186, the revised shot combined translation and rightward pan in all 69 of 69 intervals, traveling about 1.743 m and turning about 11.80°. Total rightward pan was about 37.89°, with no reversal or focal length change. New F144 matched old F186. Comparing F186 in both versions would instead show about 1.04 m of positional difference. If a project has locked timecodes, confirm that retiming is allowed before changing the timing.
 
-**边界**　镜心到检查网格的最近距离约 0.613 m。每帧 13 × 23 条射线，116,610 次取样有 1 次在 F359 未命中，邻近像素落在墙脚与地板附近。此类点要放大检查正式画面，必要时补接缝，不能把稀疏统计写成“绝无缝隙”。重开工程核验与 390 帧成片解码是两项独立检查。
+**Limits of the checks.** Minimum clearance between the camera center and the tested meshes was about 0.613 m. A 13 × 23 ray grid per frame produced 1 miss out of 116,610 samples. It occurred at F359. Adjacent pixels landed near the wall base and floor. Inspect such locations at full render resolution and close any gaps as needed. A sparse grid cannot rule out every seam. Checking the reopened project and decoding all 390 frames of the final video are separate tests.
 
-## B　4 秒隔断左环绕，白模可回材质
+## B. A 4-second left orbit around a partition with reversible clay shading
 
-> 从第一张隔断前景向左绕行到第二张，圆镜和软凳逐渐露出。保持建筑竖线，定焦，4 秒均速，不加开头停顿。用真实近景遮挡建立视差。最后交付中性白模，保留圆镜反射、板缝与原物体材质。告诉我如何恢复材质，列出为构图改过的摆位。
+> Arc left from the first foreground partition view to the second, gradually revealing the round mirror and upholstered stool. Keep architectural verticals straight and focal length fixed. Move at a constant speed for 4 seconds with no initial hold. Use real foreground occlusion to establish parallax. Deliver a neutral clay render that preserves the mirror reflection and panel joints. Keep the original object materials. Explain how to restore them and list any objects repositioned for the composition.
 
-- **构图**。参考图 1152 × 2048，水平适配，传感器宽 36 mm。拟合水平焦距约 2444.68 px，换算为 76.40 mm。机高从约 1.380 m 降至 1.320 m，`shift_y` 从 −0.2235 到 −0.2288。无需照搬到其他竖屏项目。
-- **轨道**。用首尾弦和方向变化反求圆心。Empty 等角旋转约 9.32°，相机局部高度线性变化。30 fps，120 帧，119 个运动间隔，轨迹约 1.3855 m，每步约 11.64 mm。左绕的视觉证据是近景隔断向画面右侧让开。若只改水平朝向而镜心不走，远近层次难以匹配。
-- **遮挡检查**。先在 0%、25%、50%、75%、100% 的轨道处，从镜心向镜圈与凳面各 16 个轮廓点发射射线，记下首个遮挡者。投影先看是否出框，真实渲染再看玻璃、反射和阴影。若只获授权调整摄影机，遇到遮挡先换弧线或移轴，保留原物件。
-- **可恢复白模**。原材质槽保留，在视图层使用中性覆盖材质。该例用 Object Info 的 Color 提供灰阶差，Object Index 分出镜面分支，分配前确认索引未被占用。记录原对象色、索引、布光和构图改动。清除视图层覆盖能恢复槽内材质，灯光、镜子与凳子的位姿要单独恢复或切回原副本。
-- **验收**。1080 × 1920 解码实测 120 帧均不相同，隔断特征从约 x=731 px 到 x=1002 px，总位移约 271 px，逐帧保持预期方向。特征跟踪应锁在可辨认的同一条边，重复格栅很容易跳到相邻条。
+- **Camera matching.** The reference was 1152 × 2048 with horizontal sensor fit and a 36 mm sensor width. The fitted horizontal focal length was about 2444.68 px, equivalent to 76.40 mm. Camera height fell from about 1.380 m to 1.320 m, and `shift_y` changed from −0.2235 to −0.2288. Recalibrate these values for other portrait shots.
+- **Path.** Solve for the circle center from the chord between the endpoints and the change in heading. The parent Empty rotated about 9.32° at constant angular speed, while the camera's local height changed linearly. At 30 fps, 120 frames gave 119 moving intervals over approximately 1.3855 m, or about 11.64 mm per step. The foreground partition moving to screen right confirms the leftward orbit. A pan from a fixed position rarely reproduces the same foreground and background relationships.
+- **Occlusion.** At 0%, 25%, 50%, 75%, and 100% of the path, cast rays from the camera center to 16 silhouette points each on the mirror rim and stool seat. Record the first obstruction. Check the projections for cropping, then inspect glass, reflections, and shadows in rendered frames. If only camera adjustments are authorized, change the arc or lens shift to resolve occlusion and leave the objects in place.
+- **Reversible clay render.** Preserve the material slots and apply a neutral view layer material override. This example used the Color output of Object Info to vary grayscale values and Object Index to isolate the mirror shader branch. Confirm that the index is free before assigning it. Record original object colors, indices, lighting, and changes to the composition. Clearing the view layer override restores the materials assigned to the slots. Restore the lighting and the poses of the mirror and stool separately, or reopen the original copy.
+- **Verification.** All 120 decoded frames at 1080 × 1920 differed. A tracked edge on the partition moved from approximately x=731 px to x=1002 px, a total of about 271 px, in the expected direction on every frame. Track the same identifiable edge throughout. Repeating slats can cause a tracker to jump to an adjacent strip.
 
-## C　7 秒厨房推进，先修漏墙，再改开场
+## C. A 7-second kitchen dolly with separate wall and framing revisions
 
-> 从厨房向窗边茶座做 7 秒白模直线推进。先固定约 2 秒留给标题，推进过程中高柜自然划过，末尾给桌板、两侧坐面和三盏吊灯留完整构图。第一帧要让人认出是厨房。保留所有实体柜体、终点、朝向与焦距。先交首帧、时间中点、运动中点和尾帧对照，确认首帧暗槽究竟是光照还是墙体断开。
+> Create a 7-second clay render of a straight dolly from the kitchen toward the window banquette. Hold for about 2 seconds at the start for a title. Let the tall cabinets pass naturally in the foreground. Finish with the tabletop, both seats, and all three pendant lights fully framed. The first frame should clearly establish the kitchen. Preserve all physical cabinetry, the final camera position, orientation, and focal length. First compare the opening frame, temporal midpoint, distance midpoint, and final frame. Determine whether the dark strip at the start comes from lighting or a gap in the wall.
 
-**第一次只修实体**　沿截图暗带发射射线，命中的是后方约 2.01 m 的墙。原入口墙与侧墙之间约有 865 mm 空缺。确认需要封闭后，在白模副本中延伸外端 4 个顶点至侧墙，保留 1840 mm 的门洞净宽、原墙厚度和倒角。复查 55 条射线均命中同一正面。该裁切内暗带灰度中位数由 30 变为 127，邻墙 128。避免用加灯或额外贴片掩盖几何问题。
+**First revision, geometry only.** Rays through the dark strip in the screenshot hit a wall about 2.01 m behind it. A gap of about 865 mm separated the original entrance wall from the side wall. Once closure was confirmed, the fix involved moving the 4 outer vertices of the entrance wall to meet the side wall in the clay render copy. This preserved the 1840 mm clear doorway width, wall thickness, and bevels. All 55 verification rays then hit the same front face. Median grayscale in the affected crop rose from 30 to 127, compared with 128 on the adjacent wall. Correct the underlying geometry before considering fill lights or patch surfaces.
 
-**第二次只修镜头**　保留终点，起点向岛台移 250 mm、后退 440 mm。机高 1.575 m，竖向 36 mm 传感器，24.15 mm，f/8，固定水平偏角 17.9°、竖向移轴 −0.030。随距离更新对焦，首、中、尾约 7.848、6.528、3.888 m。保留世界照明、曝光及其他相机。
+**Second revision, camera only.** With the endpoint fixed, the start moved 250 mm toward the island and 440 mm backward. The camera used a height of 1.575 m, a 36 mm vertical sensor, a 24.15 mm lens at f/8, a fixed horizontal offset angle of 17.9°, and vertical shift of −0.030. Focus followed the changing distance, at about 7.848, 6.528, and 3.888 m at the start, middle, and end. World lighting, exposure, and all other cameras remained unchanged.
 
-| 30 fps，共 210 帧 | 运动 | 核验重点 |
+| 210 frames at 30 fps | Motion | What to verify |
 | --- | --- | --- |
-| F1–61 | 静止至起动 | 岛台厚度、分缝、灶具和茶座纵深 |
-| F61–79 | 加速 | 看前景的移动是否自然开始 |
-| F79–169 | 约 1.118 m/s 匀速 | F106 为时间中点，约走过 1/3 路程，F124 才达到半程 |
-| F169–187 | 减速 | 保持桌面与窗台接合处清楚 |
-| F187–210 | 停稳 | 终点与上一版同帧比较，检查有无飘动 |
+| F1–61 | Hold until movement begins | Check island thickness, panel joints, cooktop, and the depth of the banquette. |
+| F61–79 | Accelerate | Make sure foreground motion starts naturally. |
+| F79–169 | Cruise at about 1.118 m/s | F106 is the temporal midpoint, about 1/3 of the way along the path. The camera reaches half the distance at F124. |
+| F169–187 | Decelerate | Keep the joint between the tabletop and windowsill legible. |
+| F187–210 | Hold | Compare the endpoint with the same frame in the previous version and check for drift. |
 
-总长 4.0253 m，两个 18 间隔的匀加减速段加 90 个匀速间隔，等效匀速 108 个间隔，即 3.6 秒。重开后逐帧比较，813 个对象中只改了本镜摄影机。首帧按 540 × 960 射线网格估算，跳过玻璃，高柜侧板占比从 20.63% 降至 11.04%，岛台柜体从 1.11% 增至 7.61%，茶座可见区从 10.81% 降至 7.88%。这说明选择广一点的起幅也有代价，向用户报告保住了什么、牺牲了什么。
+The 4.0253 m path used two 18-interval linear speed ramps and 90 constant-speed intervals. This equals 108 intervals at cruising speed, or 3.6 seconds. A frame-by-frame comparison after reopening the project showed that only the shot camera changed among 813 objects. A 540 × 960 ray grid on the opening frame, ignoring glass, estimated a drop in tall cabinet side-panel coverage from 20.63% to 11.04%. Island cabinetry increased from 1.11% to 7.61%, while the visible banquette area fell from 10.81% to 7.88%. Report both the gains and the lost coverage when widening an opening composition.
 
-**净空**　210 帧分别沿中心与左右各 180 mm 向下测地面，共 630 条射线。另从近地到约 1.95 m 扫描人体通道，镜心最接近高柜侧板的地方约 573 mm。复用静帧仅适用于灯光、物件、景深、材质、曝光及合成均静止的区间。开场一变，旧版缓存要隔离。
+**Clearance and caching.** On each of 210 frames, downward floor rays were cast at the center and 180 mm to each side, for 630 rays total. A separate scan checked the walking corridor from near the floor to about 1.95 m. The camera center came within about 573 mm of the tall cabinet side panel. Reuse a still frame only where lighting, objects, depth of field, materials, exposure, and compositing all remain static. Once the opening changes, keep the old cache separate.
 
-## D　从玻璃门进入，给主体留出动作时间
+## D. Enter through a glass door and leave time for the subject to move
 
-> 成人视高从外开玻璃门旁绕进客厅，先发现窗边侧光和沙发，再抬眼看两块踏板。攀爬时让起点和落点同框，视线减速，落稳后才向右扫到完整壁挂抓板和上方搁板。保持竖线稳定，不出手、不加随机晃动。给我 16.5 秒连续版本，另保留亮尾便于剪辑。
+> At adult eye level, walk around the outward-opening glass door into the living room. First reveal the sidelight from the window and the sofa, then tilt up to the two steps. During the climb, keep the takeoff and landing points together in frame. Slow the camera's turn and wait for the subject to settle before panning right to the entire wall-mounted scratching pad and the shelf above. Keep verticals stable, with no hands in frame or random shake. Deliver a continuous 16.5-second version and retain an unfaded ending for editing.
 
-**版本要分开**　同一个构图曾做过 12 秒室内起步、3 秒门外素材与 F73 硬切版、15 秒门外走入版，以及 16.5 秒连续入室版。续改时先查实际工程相机、片长、帧率和用户认可的开头。此例以下数据来自连续版及其派生版本。
+**Identify the right version.** Earlier treatments of the same composition included a 12-second interior start, a version with 3 seconds of exterior footage and a hard cut at F73, a 15-second walk in from outside, and a continuous 16.5-second entry. Before revising, verify the actual project camera, duration, frame rate, and approved opening. The measurements below come from the continuous version and its derivatives.
 
-| 24 fps，共 396 帧 | 叙事与技术动作 |
+| 396 frames at 24 fps | Action and camera technique |
 | --- | --- |
-| F1–43 | 延续门外起步的已认可轨迹。接新段时用接点前后小步差分取位置与视角的一阶导数，作为下一段插值切线。 |
-| F44–117 | 绕开门扇。约 F54 朝右最远，随后向左看。子帧测得 F116.14 左右跨过门槛平面，第一张越过门槛的整数帧是 F117，约 4.83 秒。核对原硬切点 F72→73 的连续性。 |
-| F117–220 | 回墙逐步让开，视线走向窗侧扶手，再沿坐面抬向踏板，镜心减速至止步。此例 F116–211 平滑从 24 到 28 mm，定焦任务需重新解算。 |
-| F224–268 | 两块踏板同框，平均转速约 1.2°/s，前一段约 13.7°/s。给前后足承重留出时间。 |
-| F273–343 | 主体落稳后向右扫，平均约 17.1°/s。结尾保留三层抓板、悬挑板、扶手旁的缝隙。 |
-| F344–396 | 机位稳定约 2.21 秒。亮尾保持到最后，淡出版 F375–396 渐黑。是否叠标、是否有声音另按本次要求。 |
+| F1–43 | Continue the approved exterior approach. At the join, use small finite differences around the splice to estimate first derivatives of position and viewing angles. Use those derivatives as interpolation tangents for the next segment. |
+| F44–117 | Clear the door leaf. The view reaches its rightmost heading around F54, then turns left. Subframe measurements place the threshold crossing around F116.14. F117 is the first integer frame inside, about 4.83 seconds in. Check continuity across the former hard cut at F72→73. |
+| F117–220 | As the wall return clears the frame, look toward the window-side armrest, then tilt up across the seat toward the steps while decelerating to a stop. In this example the lens changes smoothly from 24 to 28 mm over F116–211. Recalculate the move for a fixed-lens brief. |
+| F224–268 | Hold both steps in frame. The mean turn rate falls to about 1.2°/s from about 13.7°/s in the preceding segment. Allow enough time for the front and hind paws to bear weight. |
+| F273–343 | Once the subject settles, pan right at an average of about 17.1°/s. End with the three-tier scratching pad, cantilevered shelf, and gap beside the armrest visible. |
+| F344–396 | Hold the camera steady for about 2.21 seconds. The unfaded version retains full brightness to the end. The alternate version fades to black on F375–396. Follow the current brief for branding and audio. |
 
-原路线约 7.80 m，机高约 1.587–1.604 m。过门前后检查门扇、拉手、门槛、立柱、茶几与沙发，复查近裁矩形、脚下地面和人行空间。工程核验用四分之一帧间距采相机，共 1,581 个时刻。带门廊的连续版本不能靠外景图和室内图交叉淡化来模拟门框视差。
+The original route measured about 7.80 m, with an eye height of approximately 1.587–1.604 m. Around the doorway, check the door leaf, handle, threshold, post, coffee table, and sofa. Inspect the near clip rectangle, floor underfoot, and walking clearance. The project review sampled the camera every quarter frame at 1,581 points in time. A continuous move through a porch needs actual doorframe parallax. A crossfade between exterior and interior stills cannot reproduce it.
 
-### 主体分支与返修提示词
+### Subject variants and revision briefs
 
-**自然动作**
+**Natural motion**
 
-> 镜头不变。先以耳向和鼻向回应入口，短停，再起身看向上一级。两只前爪先后上撑，后腿送髋，后足跟上。落稳后收下巴，用微小回看交代表情。给正式画幅原速预览与局部放大，检查支撑脚滑移、圆杆穿插、颈肩轮廓。
+> Keep the camera unchanged. Have the cat turn its ears and nose toward the entrance, pause briefly, then rise and look toward the next step. Place the front paws one at a time. Let the hind legs drive the hips upward and the hind paws follow. After settling, tuck the chin and give a subtle glance back. Provide a real-time preview at the delivery aspect ratio and close-ups to check for sliding support paws, intersections with the round rail, and the neck and shoulder silhouette.
 
-实例中 F244、248 前爪先后接触，F263、268 后爪跟上。检查 F238 的前爪绕板和 F244 的远肘，F275、283 看下颌与肩胸是否形成窄长竖段。按最终变形网格、毛、胡须和真实倒角核对杆与板，区分承重软接触与硬穿插。原机位中鼻尖和杆在屏幕上贴近，并不等于实体相交。几何间隙也不能证明动作自然。
+The front paws made contact at F244 and F248, followed by the hind paws at F263 and F268. Inspect the front paw clearing the board at F238 and the far elbow at F244. At F275 and F283, check for a narrow vertical shape between the jaw and the shoulder or chest. Test the rail and board against the final deformed mesh, fur, whiskers, and actual bevels. Distinguish soft compression under load from hard intersections. The nose and rail nearly touch in projection from the original view, which alone does not establish a physical intersection. Geometric clearance alone cannot establish natural motion either.
 
-**占位动画**
+**Proxy animation**
 
-> 仅保留球头、横圆柱躯干、固定四根直腿与分段尾巴。让整体跨阶，四腿相对躯干全程刚性不变，锁住镜头。给我脚底贴板和悬空区间复核。
+> Keep only a spherical head, horizontal cylindrical torso, four fixed straight legs, and a segmented tail. Move the entire assembly up the step. Keep all four legs rigid relative to the torso and lock the camera. Report when the feet touch the board and when they are airborne.
 
-该版本四腿各长 100 mm、直径 20 mm，由同一父级带动。F1–239 支撑，F240–253 腾空，F254 起落稳。比较腿部局部矩阵及网格，检查中间时刻的边缘碰撞。一次跳帧渲染在 F268 出现躯干突暗，同机位对照关闭持久化渲染数据后恢复，仍保留运动模糊。复现时先用新进程连续渲染前后几帧，逐项开关对照，别直接修改全场曝光。
+Each leg measured 100 mm long and 20 mm in diameter. A common parent drove all four. The proxy was supported on F1–239, airborne on F240–253, and settled from F254 onward. Compare local leg matrices and meshes and check edge collisions between frames. In a nonsequential render, the torso suddenly darkened at F268. A comparison from the same camera restored its appearance after disabling Persistent Data while keeping motion blur enabled. To reproduce the issue, render several consecutive frames around it in a fresh process. Toggle one setting at a time before considering global exposure changes.
 
-**移除主体**
+**Remove the subject**
 
-> 从指定版本另存净版，删除占位主体及其专用动作和标记。保留墙上的抓板、踏板与全部镜头节奏。检查玻璃反射、镜面、接触阴影和旧缓存，不留动作提示文字。
+> Save a clean version of the specified project. Remove the proxy and its dedicated actions and markers. Preserve the wall-mounted scratching pad, steps, and camera timing. Check glass reflections, mirrors, contact shadows, and old caches. Remove any text cues for the action.
 
-只移除确认独占的集合、网格、材质和动作。先检查子级与共享用户，避免按名称包含“猫”批量删掉家具。若只要求视频净版，可在独立渲染层排除主体。该工程删除后核对了 1,188 个相机采样，矩阵、焦距和景深差值为零。玻璃门附近反射可能早于主体直接入画、也会晚于主体出画。逐帧比较有无主体的原生渲染，特别查画面两侧、门玻璃及阴影。局部补渲时用全帧对照验证，反射或间接光越界就扩大范围或全帧重渲。
+Remove only collections, meshes, materials, and actions confirmed to belong exclusively to the subject. Inspect children and shared data users first. A bulk deletion based on names containing “cat” can remove furniture. For a video-only clean version, exclude the subject in a separate render layer. In this project, 1,188 camera samples checked after removal showed zero differences in matrices, focal length, and depth of field. A glass door can show the subject in reflection before it enters the frame directly and after it leaves. Compare native renders with and without the subject frame by frame, especially along both edges, in the door glass, and in shadows. Validate regional rerenders against full frames. Expand the region or rerender the full frame if reflections or indirect light extend beyond it.
 
-## E　沿旧路多向左看，再无缝接回
+## E. Look farther left along the original route and rejoin it smoothly
 
-> 在上一版无主体工程中，只改进入客厅的一段。把左窗、百叶和柜门圆孔看得更清楚，同时保留右侧沙发和柱子。走位仍沿原路，眼高、焦距、移轴、片长和后半段不变。给我与原版同帧对照，并说明什么时候已接回原轨。
+> In the previous subject-free version, adjust only the entry into the living room. Show the left window, blinds, and round openings in the cabinet doors more clearly while keeping the sofa and column on the right. Follow the same path. Preserve eye height, focal length, lens shift, duration, and the second half of the shot. Provide matching frames from both versions and identify when the camera has fully rejoined the original move.
 
-**动手前**　确认首次左转与截图时间。旧版 F54 最朝右，F55 开始往左，截图约对应 F136，不能等到截图那一帧才启动左摇。
+**Before editing.** Identify the first leftward turn and the timing of the screenshot. The original camera pointed farthest right at F54 and began turning left at F55. The screenshot corresponded to about F136, so the pan needed to begin well before that frame.
 
-**可移植做法**　从未改动的原曲线取样。记 `S` 为夹到 [0,1] 后的五次平滑函数，f 为帧号。
+**Reusable method.** Sample the untouched source curves. Let `S` denote the quintic smoothstep function with its input clamped to [0,1], and let f be the frame number.
 
 ```text
 g(f) = S((f−98)/59) · [1−S((f−163)/45)]
 v(f) = S((f−114)/49) · [1−S((f−167)/41)]
 m    = f + 9·g(f)
-新 XY = 原 XY(m)         新 Z = 原 Z(f)
-新水平角 = 原水平角(m) + 19°·v(f)     本例使用左转为正
-新俯仰角 = 原俯仰角(m) + 3.7°·v(f)    按本例欧拉角定义
+new XY    = original XY(m)         new Z = original Z(f)
+new yaw   = original yaw(m) + 19°·v(f)      Positive is left in this example
+new pitch = original pitch(m) + 3.7°·v(f)   Using this shot's Euler convention
 ```
 
-提取全部原值再写入关键点，避免边改边读导致提前量累积。先核对相机旋转约定，若按 [检查片段](camera.md) 的右摇为正，则额外左摇取负。检查 `m` 单调递增，防止权重回落时倒走。稀疏关键帧要补过渡点并调整手柄。
+Read all original values before writing keys. Reading curves as you edit them can compound the timing advance. Confirm the camera rotation convention. With the positive-right convention in the [inspection code](camera.md), use a negative value for the added left pan. Check that `m` increases monotonically so the camera never travels backward as the weight falls off. For sparse keys, add transition points and adjust their handles.
 
-**实际差异**　沿轨最多提前 9 帧，叠加 19° 左摇，同时间的总朝向差最大约 23.2°。F164 用首个可见表面估算，柜体占比从约 0.6% 到 6.7%，左侧三个圆孔各 17 个采样点均可见，沙发仍占约 11.4%。F210 以后回到原轨。快门子帧受影响范围比整数帧更宽，因此重渲 F84–216，专查 F83→84、F216→217 两个接缝以及 F396 黑场。这个范围由本次插值和快门得出，不可直接套给其他动画。
+**Measured changes.** The camera advanced by up to 9 frames along the path, with an additional 19° left pan. At matching times, the largest total heading difference was about 23.2°. At F164, first-visible-surface estimates put cabinet coverage at about 6.7%, up from 0.6%. All 17 sample points on each of the three left openings were visible, and the sofa still occupied about 11.4% of the frame. The move matched the original again after F210. Shutter subframes extended the affected range beyond the integer frames. The rerender covered F84–216, with specific checks at the F83→84 and F216→217 joins and the black frame at F396. Derive this range from the interpolation and shutter settings of each shot.
 
-## F　静帧组，先拍全景再拍用途
+## F. A still sequence that establishes the room and shows how each feature works
 
-> 六张 9∶16 白模共用同一客厅与窗光方向。第一张交代空间，第二到第五张各讲清一个物件的用途，最后回到全景并留文案空间。出同一版工程的机位表与无字图。局部修改时指出哪些机位共享该物件，只重拍受影响的图。
+> Create six 9:16 clay renders using the same living room and direction of window light. Establish the space in the first image. In images two through five, show how one feature works in each view. Return to a wide view with room for copy in the last image. Deliver a camera list and text-free images from the same project version. For local revisions, identify which views share the object and rerender only the affected images.
 
-首轮实例使用竖向 36 mm 传感器，2160 × 3840。机高从完成地面起算，俯角从水平线向下量，对焦距离沿光轴。表中为该版工程参数。
+The first pass used a 36 mm vertical sensor and a 2160 × 3840 frame. Camera height is measured from the finished floor, downward tilt from horizontal, and focus distance along the optical axis. The settings below belong to that version.
 
-| 画面 | 焦距 / 光圈 | 机高 / 俯角 | 对焦 | 构图目的 |
+| View | Focal length / aperture | Camera height / downward tilt | Focus distance | Composition |
 | --- | --- | --- | --- | --- |
-| 客厅封面 | 37 mm / f8 | 1.43 m / 0.3° | 6.14 m | 沙发为主，侧柱和踏板交代纵深 |
-| 四级踏板 | 51 mm / f8 | 1.69 m / 2.1° | 2.56 m | 圆头端面说明伸出深度，最高最低级均可读 |
-| 高处卧台 | 37.5 mm / f7.1 | 2.40 m / 16.6° | 2.54 m | 看见软垫和曲边，下方留沙发背作高度参照 |
-| 藤编藏窝 | 54 mm / f9 | 0.91 m / 4.1° | 2.51 m | 圆口、编织面与洞内侧壁同时入画 |
-| 分层抓板 | 44 mm / f8 | 1.48 m / 18.4° | 1.70 m | 扶手作为尺度参照，展示层叠边缘与编织面 |
-| 收尾全景 | 43 mm / f9 | 2.05 m / 5.8° | 6.24 m | 上下两处座位同框，竖向移轴 +0.010 |
+| Living room cover | 37 mm / f/8 | 1.43 m / 0.3° | 6.14 m | Feature the sofa and use the side column and steps to establish depth. |
+| Four steps | 51 mm / f/8 | 1.69 m / 2.1° | 2.56 m | Show the projection of the rounded ends and keep the highest and lowest steps legible. |
+| Elevated perch | 37.5 mm / f/7.1 | 2.40 m / 16.6° | 2.54 m | Show the cushion and curved edge, with the sofa back below as a height reference. |
+| Woven rattan hideaway | 54 mm / f/9 | 0.91 m / 4.1° | 2.51 m | Include the circular opening, woven surface, and inside wall in the same frame. |
+| Layered scratching pad | 44 mm / f/8 | 1.48 m / 18.4° | 1.70 m | Use the armrest for scale and show the layered edges and woven surface. |
+| Closing wide view | 43 mm / f/9 | 2.05 m / 5.8° | 6.24 m | Include both upper and lower seating areas with a vertical shift of +0.010. |
 
-后续局部修订用第六张作固定机位。把截图中标注中心换算到有效画框，投影三层抓板真实轮廓，计算左右边界中点。试移 100 mm 估计屏幕响应，再反算所需位移、重新投影验证。该次右移约 176 mm，标记中心从参考像素约 597 到 618。第五张近景相机适量跟移并重查墙缝，其他四张保留。若透视非线性明显，迭代求解，不能把屏幕像素直接当作世界毫米。
+A later local revision kept the sixth camera fixed. Map the center of the screenshot annotation to the active image area, project the actual outline of the three-tier scratching pad, and calculate the midpoint of its left and right bounds. Test a 100 mm move to measure the response in screen space. Solve for the required displacement, then project again to verify it. Here a move of about 176 mm to the right shifted the marked center from approximately 597 to 618 reference pixels. The fifth close-up camera followed slightly, and the wall joint was rechecked. The other four views stayed unchanged. If perspective produces a nonlinear response, iterate the solution. Screen pixels cannot be converted directly to world millimeters.

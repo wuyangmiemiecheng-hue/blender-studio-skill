@@ -1,20 +1,20 @@
-# 八组空间建模案例
+# Eight architectural modeling case studies
 
-下文从工程修改记录、构建脚本和验收数据提炼。数值用于演示怎么推、怎么改、怎么复查。除注明的用户标注，均为模型参数、概念推定或画面量测，不能直接用于施工。这里的提示词可替换尺寸后使用。
+These cases draw on project revisions, build scripts, and verification records. They show how to infer dimensions, make a targeted change, and check the result. Except where identified as user-supplied dimensions, the values are model parameters, design assumptions, or image measurements. They are unsuitable for construction. Substitute your own dimensions in the example briefs.
 
-| 当前难题 | 对应案例 |
+| Design problem | Relevant cases |
 | --- | --- |
-| 内外尺寸、局部收口 | 1 向上开槽、2 胡桃木餐厨 |
-| PDF 与不同景别的照片 | 3 镜墙起居室、4 卧室梳妆区 |
-| 一套住宅持续改稿 | 5 窗边书桌、6 厨房茶座 |
-| 已有木作加功能、按圈图微调 | 7 共居客厅 |
-| 在 Blender 里自己走动 | 8 两层别墅 |
+| Clear versus overall dimensions, joint detailing | 1. Open-top wall channel · 2. Walnut kitchen and dining area |
+| PDFs and photographs at different scales | 3. Mirrored living room · 4. Bedroom vanity |
+| Successive residential revisions | 5. Window desk · 6. Kitchen breakfast nook |
+| Retrofitting millwork and refining a marked detail | 7. Shared living room |
+| Exploring a project on foot in Blender | 8. Two-story villa |
 
-## 1. 从凸台改成沿墙向上的 L 形槽
+## 1. Turning a solid ledge into an open-top L-shaped wall channel
 
-初稿看正面像一条凸台。侧面草图说明顶面必须开口，墙体就是槽的内壁。用户给了净宽 100 mm、外沿厚 20 mm、净高 80 mm。未标底厚暂取 20 mm。沿顶标高 2500 mm，则槽底 2420 mm，板底 2400 mm，总外挑 120 mm。长度 3000 mm。
+The first front view read as a solid ledge. A side sketch showed that the top had to remain open, with the wall forming the inner face of the channel. The user specified a clear width of 100 mm, a 20 mm outer lip, and a clear height of 80 mm. The base thickness was unspecified, so the model used a provisional 20 mm. With the lip at elevation 2500 mm, the channel floor sits at 2420 mm and the underside at 2400 mm. Overall projection is 120 mm and length is 3000 mm.
 
-**可运行的最小例子**。在一个新建的空白 Blender 文本中粘贴后运行，或将下段保存为 `channel.py`，用 `blender -b --factory-startup --python-exit-code 1 -P channel.py` 验算。仅向当前场景添加新集合，后台验算不会自动保存文件。采用 1 BU = 1 m，墙正面 Y=0，槽向 −Y 伸出，X 是墙长。
+**Runnable section study.** Paste the code into a new, empty text block in Blender and run it, or save it as `channel.py` and check it with `blender -b --factory-startup --python-exit-code 1 -P channel.py`. The example adds a new collection to the current scene. The background check does not save a file. Use 1 BU = 1 m, with the face of the wall at Y=0, the channel projecting toward −Y, and X running along the wall.
 
 ```python
 import bpy
@@ -59,76 +59,78 @@ channel = extrude("Channel", profile, (depth * base + rim * h) * length)
 channel["assumed_base_m"] = base
 ```
 
-验收看侧面正交图和高位斜俯图。槽体倒角前体积约为 0.012 m³，墙体另算。用独立标注集合标净尺寸，正片隐藏标注。厚度变化时从标高重新推算，避免缩放整个截面同时改变槽内净高。
+Check an orthographic side view and a high oblique view. Before beveling, the channel alone has a volume of approximately 0.012 m³. Measure the wall separately. Put clear dimensions in a dedicated annotation collection and hide it for final renders. When thickness changes, recalculate from the elevation datum. Scaling the entire section would also change the clear height.
 
-> 只修改墙上的长槽，保留原墙和沿顶标高。按我给的侧视图做向上开口的连续槽，先写出净空与外包尺寸的换算，未标底厚单列。交付可独立选择的墙和槽、带尺寸侧面及无遮挡斜视图，核对截面和体积。
+> Revise only the continuous wall channel. Keep the original wall and the top elevation of the outer lip. Follow my side view to build the upward-facing opening. Show how the clear dimensions translate into overall dimensions and list the assumed base thickness separately. Deliver independently selectable wall and channel objects, a dimensioned side view, and an unobstructed oblique view. Verify the section and volume.
 
-## 2. 胡桃木餐厨，修正台面间的黑缝
+## 2. Closing the dark gap between two work surfaces in a walnut kitchen
 
-主石台完成面取 900 mm 为视觉标尺。长桌约 2483 × 1177 mm，桌顶 780 mm。薄茶台下方的深色区域最初只有薄承托。根据圈图改成通长木构件，覆满交接深度。
+The finished stone countertop, assumed to be 900 mm high, served as the visual scale reference. The long table measured approximately 2483 × 1177 mm with its top at 780 mm. Initially a thin support was the only element in the dark band below the slim tea counter. The markup called for a continuous wood member spanning the full depth of the joint.
 
-- 上收口范围为 625 × 805 × 80 mm，底面 Z=780、顶面 Z=860 mm。下接桌面，上贴浅色薄台底面。用沿宽方向的横纹胡桃木，独立命名。
-- 再查桌板下方。矮柜顶与桌板底之间另建 722–739 mm 的垫条，门板上沿另收边。上下两处空隙有不同用途，分别测量。
-- 全景、餐区立面、斜俯与收口近景共用模型。工程复开后比较四个场景中的对象引用，检查上收口与相邻平面的标高差。此例使用 0.2 mm 数值容差，同时检查投影重叠区有实际接触。
+- Model the upper filler as a separate, clearly named part measuring 625 × 805 × 80 mm. Its underside at Z=780 mm bears on the table. Its top at Z=860 mm meets the underside of the light-colored slab. Run the walnut grain horizontally across the width.
+- Check below the tabletop separately. Add a packing strip between the top of the low cabinet and the underside of the tabletop, spanning elevations 722–739 mm. Finish the top edge of the doors independently. The two gaps serve different purposes and require separate measurements.
+- Use one model for the overall view, dining elevation, high oblique view, and joint detail. Reopen the file and compare object references across all four scenes. Measure the elevation differences where the upper filler meets the adjacent planes. This project used a numerical tolerance of 0.2 mm and also checked for physical contact across the overlapping footprints.
 
-> 保持台面高度、原机位与其他材质，把圈出的深色带做成连续实心胡桃木收口，交接全宽、全深贴合。木纹沿正面宽度方向，保留可编辑倒角。增加一台细节相机，给我看上下接触面、下柜垫条和原机位前后对照。
+> Keep the countertop height, original camera, and all other materials. Replace the marked dark band with solid, continuous walnut trim that fits the full width and depth of the joint. Run the grain across the front and retain editable bevels. Add a detail camera to show both contact faces and the packing strip above the base cabinet. Include before and after renders from the original camera.
 
-## 3. 镜墙起居室，从图册拆出五个机位
+## 3. Matching five views of a living room with a mirrored wall
 
-图册包含两张横幅、两张竖幅细节、一张平面与轴测。先固定相邻两面主墙，再逐张标出镜心、墙板缝、搁板端点、书架立柱与踢脚。按 2.80 m 假设净高，复原镜墙段约 7.07 m、进深约 8.90 m、主要板宽约 936 mm。最后一块在转角处截短。另一墙用 2.49 m 中央木饰面和两侧合计四跨展示架控制重复节奏。
+The catalog supplied two landscape images, two portrait details, a plan, and an axonometric view. Establish the two adjacent primary walls first. In each image, mark the center of the mirror, wall panel joints, shelf ends, bookcase uprights, and baseboard. Assuming a clear height of 2.80 m, the reconstructed mirror wall measured approximately 7.07 m long and the room approximately 8.90 m deep. The principal panels were about 936 mm wide, with a shorter panel at the corner. On the adjacent wall, a 2.49 m central wood panel and four display bays distributed across the two sides established the rhythm.
 
-校准搁板时让前缘和后缘分别投影，得到约 3.47 × 0.41 m 的平面尺寸。圆镜含框外径约 1.48 m。把层板、立柱、阴缝、铝槽、灯带、镜背分开。镜片反射真实场景，补建镜中需要的画外围护。
+Project the front and back edges of the shelf independently. In this case the resulting footprint was approximately 3.47 × 0.41 m. The round mirror measured about 1.48 m across the outside of its frame. Separate the shelves, uprights, shadow gaps, aluminum channels, light strips, and mirror backing. Use actual scene reflections and extend the architectural shell beyond the frame wherever the mirror can see it.
 
-**两处特例**。不同照片中活动家具摆位有差异，静帧版按帧存家具姿态，固定木作始终共享。某细节机位通过调整近裁剪越过前景沙发。转连续运镜时先选定同一摆位、清理切机标记并恢复正常裁剪，检查沙发与相机能否真实通过。视图不合时优先移机或改路线。
+**Two exceptions for stills.** Movable furniture changed position between photographs. The stills project keyed each furniture arrangement by frame while sharing the fixed millwork. One detail camera also used an adjusted near clipping plane to see past a foreground sofa. Before animating a continuous move, choose a single furniture layout, clear camera-cut markers, and restore normal clipping. Check the physical clearance between camera and sofa. Move the camera or revise the route first if the view no longer works.
 
-复开后确认各场景共用同一搁架，按求值后的子件测量 L 形沙发外包络约 4.82 × 4.42 × 0.74 m。剖切轴测单独控制两面墙及天花可见性，保持主场景完整。
+Reopen the file and confirm that the scenes reference the same shelving. Measuring the evaluated child objects gave the L-shaped sofa an overall envelope of approximately 4.82 × 4.42 × 0.74 m. Control the visibility of both walls and the ceiling separately for the cutaway axonometric view so the main scene remains intact.
 
-## 4. 卧室梳妆区，三张图共享同一套木作
+## 4. Building one set of bedroom millwork for three photographs
 
-以 4.25 m 梳妆墙、2.91 m 天花和约 904 mm 外径圆镜作视觉标尺。梳妆区正面负责板缝和镜心，侧看衣柜负责柜深与转角，竖幅隔断反面负责悬柜、床头及实体厚度。保持三种原画幅，避免用同一个全景裁三次。
+The visual scale references were a 4.25 m vanity wall, a 2.91 m ceiling height, and a round mirror approximately 904 mm in outside diameter. The front view established panel joints and the mirror center. The wardrobe side view established cabinet depth and corner geometry. The portrait view behind the partition established the floating cabinet, headboard, and partition thickness. Preserve each original aspect ratio and match the three views individually.
 
-1. 分开处理木饰面、低柜三格、竖板、抽面阴缝、石材薄台、金属下收边和实木桌前缘。镜框用旋转截面建立厚薄变化，近景再加滚边和缝线。
-2. 衣柜门面分成下部、拉手带与上部，三者挂同一铰接轴。本例有八个门扇铰接轴。展示龛的橡木侧板、背板、暗踢脚和顶部灯槽都留可见进深。
-3. 隔断两面都建模，悬挂边柜和灯槽用同一墙体定位。转白模前另存，保留木纹、镜面和灯带材质。抽检三幅机位，确认侧视未露空，贴图已打包。
+1. Separate the wood paneling, three base cabinet bays, vertical panels, drawer reveals, thin stone slab, lower metal trim, and solid-wood desk edge. Revolve a profile to vary the mirror frame thickness. Add piping and stitching for close views.
+2. Divide each wardrobe front into a lower panel, a pull strip, and an upper panel. Parent all three to one hinge axis per leaf. The example used eight independent hinge axes. Give the display niche visible depth at the oak sides, back, recessed toe kick, and overhead light cove.
+3. Model both faces of the partition. Locate the wall-mounted cabinet and light cove from the same wall. Save a separate copy before preparing the clay render. Retain the wood, mirror, and light-strip materials. Spot-check all three cameras for gaps in side views and verify that the textures are packed.
 
-> 用同一间卧室还原正面、衣柜侧面和隔断背面。先以墙宽、圆镜和柜门分格校镜，再补到近景能看清的板厚、皮框、悬柜与灯槽。每扇门保留独立铰轴。另存一版用于白模环绕，写清如何恢复原材质。
+> Reconstruct the vanity front, wardrobe side, and back of the partition in one bedroom. Match the cameras using wall width, mirror diameter, and door divisions. Then detail panel thickness, the leather frame, floating cabinet, and light cove for close inspection. Give every door its own hinge axis. Save a separate clay render version for an orbit shot and explain how to restore the original materials.
 
-## 5. 家庭住宅，从桌宽错误追到墙体转折
+## 5. Tracing an oversized desk back to a change in the wall line
 
-四个视角包括卧室书桌、双人窗座、楼梯端龛与厨房岛台。后两张共用餐厨空间，另两张缺少整屋平面，按独立布景制作。切机时检查岛台石板、龙头、抽屉是否仍为同一实体。沿水槽开口向下投射，命中 701 mm 高的盆体，旁边石面在 900 mm。离地 500 mm 的水平测线确认坐席侧内凹 360 mm。
+The four views showed a bedroom desk, a two-person window seat, a stair-side display niche, and a kitchen island. The last two shared a kitchen and dining set. Without a complete plan, the bedroom and living room remained independent sets. Switch between the kitchen cameras and confirm that the island slab, faucet, and drawers are the same objects. A downward ray through the sink opening hit the basin at 701 mm above the floor. The adjacent stone surface was at 900 mm. A horizontal probe 500 mm above the floor confirmed a 360 mm recess on the seating side.
 
-卧室 V01 的桌下净宽达 1227 mm。V02 收到 749 mm，桌台与窄窗投影宽度比约 1.65，对应参考估读约 1.7。仍有一处墙头突兀。沿帘边踢脚追踪后，V03 移除约 93 mm 宽的独立凸头，改为连续斜墙并在同一面墙开窗。斜段两端横向差 260 mm、进深差 415 mm。转角踢脚斜接，同步延伸上方墙、帘轨和柜体收边。
+In V01 the clear width beneath the bedroom desk was 1227 mm. V02 reduced it to 749 mm. The ratio of projected desk width to projected narrow-window width reached approximately 1.65, close to the reference estimate of 1.7. A conspicuous wall return remained. Following the baseboard beside the curtain revealed the problem. V03 removed a separate projection about 93 mm wide and replaced it with a continuous angled wall containing the window opening. The ends of the angled segment differed by 260 mm laterally and 415 mm in depth. The baseboard was mitered at the corner. The wall above, curtain track, and cabinet trim extended to meet the new line.
 
-V03 窗台和桌面连成同一块 30 mm 厚的板，顶高 753 mm、底高 723 mm，墙角至抽屉侧板净宽约 787 mm。检查窗洞墙体的非流形边，固定其他三机位做低分辨率回归。独立布景仍可能经反弹光互相影响，必要时按机位区分背景集合并记录可见性规则。
+In V03 the sill and desktop formed one 30 mm slab. The top was at 753 mm and the underside at 723 mm, with about 787 mm clear between the wall corner and the drawer unit side. Check the window wall for nonmanifold edges. Lock the other three cameras for low-resolution regression renders. Even independent sets can affect one another through bounced light. If necessary, assign background collections by camera and document their visibility rules.
 
-## 6. 厨房窗边茶座，别把试验分支带回成稿
+## 6. Revising a kitchen window nook without carrying over a discarded design
 
-| 版本 | 继承关系与动作 | 核对点 |
+| Revision | Starting point and change | Verification |
 | --- | --- | --- |
-| V02 | 从原厨房另建镜头场景。在窗前增设地台、连续 T 形窗台桌、两侧悬挑座 | 桌、座均相对地台量，高度分别为 735 和 450 mm。杯底有实体支承，桌后缘离玻璃 30 mm |
-| V03 | 统一左右白墙和顶楣，洞口净宽 2020 mm、进深 275 mm。地台升到 160 mm | 桌与座联动抬高。正面测左右标高，斜面看木饰面退深，单侧壁龛保留 |
-| V04 | 试验凸墙垛和后退踏步，净宽 1900 mm | 仅在这个分支验证墙脚遮挡，后续没有继承这套外轮廓 |
-| V05 | **回到用户圈图对应的 V03**。只改右侧坐板下，从地台 160 mm 至座底 548 mm 向内伸 90 mm | 同机位墙脚投影移动约 34 px，上口与另一侧未动 |
-| V06 | 沿右侧新定位线连续做到顶楣 | 座板高度处无横向凸台，核对墙后缘与木饰面、座板端头的间隔 |
-| V07 | 以右侧为准沿中线镜像左侧 | 两侧距中线各 920 mm，净宽 1840 mm，与 2020 − 2 × 90 一致 |
+| V02 | Create a separate shot scene from the original kitchen. Add a raised platform, a continuous T-shaped sill and table, and cantilevered seats on both sides. | Table and seat heights above the platform are 735 and 450 mm respectively. The cup rests on a solid surface. The table's rear edge stops 30 mm short of the glass. |
+| V03 | Unify the white side walls and header. Set the clear opening to 2020 mm wide and 275 mm deep. Raise the platform to 160 mm. | Raise the table and seats with it. Check elevations from the front and the wood panel setback from an angle. Retain the niche on one side. |
+| V04 | Test projecting piers and a recessed step with a clear width of 1900 mm. | Use this branch only to assess occlusion at the wall base. Later versions discard this outline. |
+| V05 | **Return to V03, the version shown in the user's markup.** Extend only the area below the right seat inward by 90 mm, from the platform at 160 mm to the seat underside at 548 mm. | In the same camera view, the wall base shifts approximately 34 px. The head of the opening and the opposite side stay fixed. |
+| V06 | Carry the new right-hand line continuously up to the header. | Confirm there is no horizontal ledge at seat height. Check the gaps from the rear edge of the wall to the paneling and the end of the seat. |
+| V07 | Mirror the right side across the centerline to form the left side. | Each side is 920 mm from center. Clear width is 1840 mm, consistent with 2020 − 2 × 90. |
 
-斜机位近大远小，用模型截面检查对称，用正面检查图查水平，用原斜机位看遮挡。不要通过缩窄近侧实体来消除合理透视。若窗景出现亮矩形，先核实截图对应版本，逐盏关灯并沿异常像素检查玻璃后的首个表面。此例亮块来自早期面积灯轮廓。
+The near side naturally appears larger in an oblique view. Check symmetry in section, level lines in a front view, and occlusion from the original oblique camera. Preserve the near-side dimensions when the apparent difference is consistent with perspective. If a bright rectangle appears outside the window, identify the screenshot revision first. Switch off individual lights and trace the affected pixels to the first surface beyond the glass. In this case the outline came from an area light in an earlier version.
 
-> 按我最新圈图找底稿。以右侧通高白墙为准镜像左侧，保留原单侧壁龛、桌椅、窗景和推镜。交付正面、原斜视、运镜首尾四张图，列出两边距中线、洞口净宽、墙脚与踏步的关系。未指定的试验分支不要合并。
+> Find the baseline that matches my latest markup. Mirror the full-height white wall on the right to the left, keeping the original one-sided niche, table, seats, exterior view, and camera push-in. Deliver four images covering the front view, the original oblique view, and the first and last frames of the move. Report the distance from each side to center, the clear opening width, and how the wall bases meet the step. Keep unrequested design experiments separate.
 
-## 7. 共居客厅，先改原柜，再解两机位间距
+## 7. Retrofitting a shared living room and checking spacing in two views
 
-原模型包含圆孔与拱孔柜门。将真实洞口、背仓、层板和铰链分开。用一个 0–1 控制量驱动六扇柜门，闭合机位检测角度接近零，开放机位检查实际求值后的角度及洞口遮挡。另一轮改稿要求将藏窝放回临窗通高柜，保留圆口独立仓与相邻敞格之间的隔板，移除额外矮柜。四级踏板直接接回平墙，原边几、花瓶保留。
+The original cabinet had doors with circular and arched openings. Model the actual cutouts, compartments behind them, shelves, and hinges separately. Drive six doors with a single 0–1 control. Verify near-zero angles in the closed view. In the open view, inspect evaluated door angles and any obstruction of the openings.
 
-近景和全景共享三层壁挂抓板。根据画面标记反求沿墙位移，在全景锁机下将整组向右平移 176 mm，高度、尺寸及上版沙发长度保持不变。近景机位随构图微调。两幅 2160 px 宽的成图中，扶手右缘至抓板左缘的投影间距分别约为 279 px 和 61 px。它们描述各自画面留白，实体并未分两套。方法见[投影微调](modeling.md)。
+A later revision returned the cat hideaway to the full-height cabinet by the window. Keep the divider between the enclosed compartment with a round entrance and the adjacent open bay. Remove the extra low cabinet. Attach the four steps directly to the flat wall and preserve the original side table and vase.
 
-## 8. 两层别墅，交付可走动的 Blender 工程
+The close-up and wide view share one three-tier wall-mounted scratching board. Use the image markup to solve for displacement along the wall. With the wide camera locked, shift the whole assembly 176 mm to the right. Keep its height and dimensions and the previous sofa length. Fine-tune the close-up camera for composition. In the two finished images, each 2160 px wide, the projected gap from the right edge of the armrest to the left edge of the board measured approximately 279 px and 61 px respectively. The different amounts of negative space come from two views of the same geometry. See the [projection adjustment method](modeling.md).
 
-先问清「漫游」的交互目标。用户希望在软件里随时停下转身时，主交付是保存好起点的透视视口。预设摄影机可用于看构图，另存可走动版本以保护原工程。
+## 8. Delivering a two-story villa for first-person navigation in Blender
 
-1. 按两层平面核对外墙、楼梯井、挑空与庭院。开门供行走，检查门扇、把手与家具占据的实际空间。粗筛可将每层地面与障碍投影为平面栅格，按拟定行走半径内缩可用区，检查各房间能否连通。本例每米 50 格、半径 0.20 m，仅用于虚拟通行预检。楼梯逐踏步向下测高，楼板开洞另外检查。
-2. 配置视口为 `PERSP`，解锁相机，设置眼点与单位前向量。Blender 的视口位置存旋转中心，可设 `view_rotation = forward.to_track_quat('-Z', 'Y')`、`view_distance = 1.0`、`view_location = eye + forward * view_distance`。复开后用视图矩阵的逆矩阵取眼点验证。后台窗口可能为零尺寸，最大化留在真实界面执行。
-3. 性能优先的版本可用 Solid、Flat、Texture 配合烘焙纹理。近景版改用材质预览，打开场景灯与世界，补足柜边、软包和地面接缝。分开评估首次着色编译、预热后平移、急转弯和贴近厨房的表现。脚本回调频率不能代表真实显示帧率。
-4. 打开工程，鼠标移入 3D 视口，在「视图 → 导航」中选择「行走导航」，或通过 F3 搜索 Walk Navigation。按默认键位用 WASD 移动，鼠标转头，Enter 确认位置，Esc 返回起点。重力与升降以当前键位提示为准。实测入口跨门槛、进厨房、转身、取消与确认，楼梯及二层单独验证。未做交互测试时明确写出只检查了几何或启动视角。
+Clarify how the user wants to explore the model. For someone who wants to stop and turn freely inside Blender, deliver a perspective viewport saved at the intended starting position. Keep preset cameras for reviewing compositions. Save a separate walkable copy to protect the original project.
 
-> 我要在 Blender 内自己从门外走进客厅、厨房并上楼。保留原高质量工程，另存一个可操作副本。优先打通通道和楼梯，保留近看的柜门、台面与踢脚细节。把入口设为默认透视视口，说明如何开始和退出行走。分别列出实际走过的路线、只做过几何检查的区域以及按图推测的装饰。
+1. **Check the route.** Compare exterior walls, stair openings, double-height spaces, and the courtyard against both floor plans. Open doors along the route and check the space occupied by leaves, handles, and furniture. For a preliminary check, project each floor and its obstacles onto a grid. Shrink the usable area by the proposed walking radius and test connectivity between rooms. This case used 50 cells per meter and a 0.20 m radius for virtual navigation screening only. Cast downward rays to measure each tread and check the floor opening independently.
+2. **Set the starting view.** Set the viewport to `PERSP`, unlock the camera, and define the eye point and a unit forward vector. Blender stores the viewport orbit center. Use `view_rotation = forward.to_track_quat('-Z', 'Y')`, `view_distance = 1.0`, and `view_location = eye + forward * view_distance`. Reopen the file and extract the eye point from the inverse view matrix. A background window may have zero dimensions. Maximize the viewport in the live interface.
+3. **Test viewport performance.** For speed, combine Solid shading, Flat lighting, and Texture color with baked textures. For close inspection, use Material Preview with Scene Lights and Scene World enabled. Refine cabinet edges, upholstery, and floor joints. Assess initial shader compilation, movement after warm-up, quick turns, and close approaches to the kitchen separately. Script callback frequency does not measure displayed frame rate.
+4. **Walk the route.** Open the project, move the cursor over the 3D Viewport, and choose **View → Navigation → Walk Navigation** or search for **Walk Navigation** with F3. With the default keymap, use WASD to move, the mouse to turn, Enter to confirm the position, and Esc to return to the start. Follow the active keymap hints for gravity and vertical movement. Test crossing the threshold, entering the kitchen, turning, canceling, and confirming. Check the stairs and second floor separately. If you could verify only geometry or the starting view, say so explicitly.
+
+> I want to walk from outside the entrance through the living room and kitchen and up the stairs in Blender. Preserve the high-quality original and save a separate interactive copy. Prioritize clear routes and usable stairs while retaining cabinet fronts, countertop edges, and baseboards for close inspection. Save the entrance as the default perspective view. Explain how to start and exit Walk Navigation. Distinguish routes you actually walked from areas checked only in geometry and finishes inferred from the references.

@@ -1,10 +1,10 @@
-# 用自定义机位生成可编辑的运镜
+# Build an editable camera move from waypoints
 
-先确定摄影机经过哪里、各帧看向哪里，再把世界坐标填写到 [camera-path.json](../assets/camera-path.json) 的副本里。[camera_path.py](../scripts/camera_path.py) 会在独立后台生成相机、注视目标和逐帧记录。示例适配 [午后壁龛](demo.md)，以 24 mm 镜头在 8 秒内向右移动，视线逐渐转向左侧。
+Choose where the camera should travel and where it should look at each waypoint. Enter the world coordinates in a copy of [camera-path.json](../assets/camera-path.json). In a separate background process, [camera_path.py](../scripts/camera_path.py) creates a camera and tracking target and logs each frame. The sample shot for [Afternoon Alcove](demo.md) uses a 24 mm lens. Over 8 seconds, the camera trucks right while gradually panning left.
 
-## 在有家具的房间里试拍
+## Try the shot in a furnished room
 
-从技能根目录执行。下面先生成演示房间，再在工程副本里加一条新运镜，最后重开副本检查。已有工程可以跳过第一行，把第二行里的 `./room/studio.blend` 替换成要用的文件。输出目录须为新路径。
+Run these commands from the skill root. They build the demo room, add a camera move to a copy of the scene, reopen the copy for inspection, and plot the results. To use an existing project, skip the first command and replace `./room/studio.blend` in the second command with your file. Choose output directories that do not already exist.
 
 ```sh
 blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P scripts/studio_demo.py -- --out ./room
@@ -13,30 +13,32 @@ blender -b --factory-startup --disable-autoexec ./take-01/camera-path.blend --py
 python scripts/plot_report.py ./take-01/camera-path.json --svg ./take-01/chart.svg
 ```
 
-第三行的 `Paper`、运动时段与阈值针对本例，换工程后按[验收指南](quality.md)更换。第四行用系统 Python 生成[轨迹与速度图](../scripts/plot_report.py)，左侧同一坐标系显示镜心与目标，右侧分别画出每步平移和转角乘帧率后的速度。默认每 Blender 单位 1 米，使用其他单位时传入 `--metres-per-unit` 加实际比例。若俯视图机位重叠，按 JSON 帧号核对三维坐标。SVG 是生成时的快照。
+The third command uses the `Paper` object, frame ranges, and thresholds for this shot. Adapt them to your scene using the [shot inspection guide](quality.md).
 
-只需摄影机和注视目标时，省略输入工程。空场景不含家具和灯光。
+The fourth command runs the [path and speed plotter](../scripts/plot_report.py) with your system Python. On the left, the camera and target share a coordinate system. On the right, the charts show linear and angular speeds, calculated by multiplying each frame's displacement and rotation by the frame rate. The default scale is 1 meter per Blender unit. For other scales, pass the actual value with `--metres-per-unit`. Where camera positions overlap in plan view, look up the 3D coordinates by frame number in the JSON file. The SVG captures the data at the time of generation.
+
+To generate only the camera and tracking target, omit the input project. The resulting scene has no furniture or lights.
 
 ```sh
 blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P scripts/camera_path.py -- --config assets/camera-path.json --out ./rig-01
 ```
 
-## 改成自己的镜头
+## Design your own shot
 
-| 参数 | 填法 |
+| Parameter | How to set it |
 | --- | --- |
-| `fps`、`end_frame` | 从第 1 帧开始播放。帧率取 1–240 的整数，尾帧取 2–100000 的整数。示例 192 帧 ÷ 24 fps = 8 秒。 |
-| `resolution`、`lens_mm` | 宽和高各 4–65536 像素，方形像素，100% 输出。焦距固定在 1–5000 mm 之间，使用 Blender 默认传感器和自动适配。竖幅可用 `[720, 1280]`，切换后要重看构图。 |
-| `waypoints` | 至少两个点，每个点都填 `frame`、`eye`、`look_at`。帧号为严格递增的整数，限于播放范围。坐标按世界 X、Y、Z 填写，单位与工程内部单位一致，示例每单位 1 米。 |
-| 起停和中途停留 | 首点之前与末点之后保持姿态。中途想停 10 帧，可复制 F85 的完整坐标并在它后面新增 F95。只重复 `eye`、改变 `look_at` 就能原地摇镜。 |
+| `fps` and `end_frame` | Playback starts at frame 1. Use an integer frame rate of 1–240 and an integer end frame of 2–100000. In the example, 192 frames ÷ 24 fps = 8 seconds. |
+| `resolution` and `lens_mm` | Set each dimension to 4–65536 pixels. The output uses square pixels at 100% scale. Choose a fixed focal length of 1–5000 mm. The camera uses Blender's default sensor and automatic sensor fit. For portrait delivery, try `[720, 1280]` and recheck the framing. |
+| `waypoints` | Specify at least two points, each with `frame`, `eye`, and `look_at`. Frame numbers must be strictly increasing integers within the playback range. Enter world X, Y, Z coordinates in the project's internal units. The example uses 1 meter per unit. |
+| Starts, stops, and intermediate holds | The camera holds its pose before the first waypoint and after the last. For a 10-frame pause, duplicate the complete F85 pose and insert it at F95. For a pan in place, repeat only `eye` and change `look_at`. |
 
-示例从 F1 出发，F85 经过正中，F175 抵达，F176–192 静止。若只想让相机绕单件家具移动，把所有 `look_at` 设成家具中心。改时长时一起改各点帧号，单独增加尾帧只会加长停留。
+The sample shot starts at F1, passes through the center at F85, arrives at F175, and holds on F176–192. For an orbit around a single piece of furniture, set every `look_at` to its center. When changing the duration, retime the waypoints as well. Increasing only the end frame extends the final hold.
 
-## 编辑和复核
+## Edit and verify the shot
 
-重开副本时默认选中新相机。看时间线时以 `Path F1`、`Path F85`、`Path F175` 为准。旧版壁龛的 `Niche` 与 `Settle` 标记仍然保留，其中 `Settle` 位于新播放范围之外。
+The new camera is selected when you reopen the copy. Follow the timeline markers `Path F1`, `Path F85`, and `Path F175`. The original alcove markers `Niche` and `Settle` remain in the scene. `Settle` falls outside the new playback range.
 
-- 打开 `camera-path.blend`，在 `Studio - Camera path` 集合中选 `Path - Camera` 调整位置，选 `Path - Look at` 调整视线。相机通过 Track To 朝向目标。在曲线编辑器中调整两组位置通道，每个机位各有一组贝塞尔关键帧。左右手柄用相同斜率连接，折返或相邻位置重复时速度可降为零。移动关键帧后记得复查两侧手柄。
-- `camera-path.json` 记录输入、实际对象名和 Blender 求值后的每帧位置、目标、视线 `forward`、相邻位移 `step`、每秒速度 `speed`、姿态变化角度 `turn_deg`。示例全程约 3.605 米，最高约 0.694 米/秒。复开报告 `check.json` 中的 `motion.summary.cuts` 应为空，`pose_hold_to` 应仅有 F176–192。手工改动后另存工程，换新报告名重跑检查。
-- 旧工程只读取磁盘版本。副本保留原相机和时间标记，解除当前场景的旧标记相机绑定，详情见 `summary.unbound_markers`。副本会采用新画幅、时间范围、帧率及 `//frames/path_` 输出前缀，重置时间映射并关闭预览范围、局部渲染、序列编辑器输出和合成输出。需要旧后期效果时，先检查相关节点和输出路径再重新启用。外部资产仍需保留。
-- 这是平滑插值，速度会随点距和帧距变化。弯道可能越出两点之间的范围。脚本检查整数帧上的目标指向，镜心与目标重合或视线几乎垂直时会报错。没有自动避障，也不保证子帧上的姿态稳定。至少复看起点、转折、终点和临近家具的画面。含模拟的场景逐帧求值可能较慢。
+- **Edit the rig.** Open `camera-path.blend` and find the `Studio - Camera path` collection. Select `Path - Camera` to change the camera position or `Path - Look at` to redirect its view. A Track To constraint aims the camera at the target. Edit both sets of location channels in the Graph Editor. Each waypoint has a set of Bézier keys with matching slopes on the left and right handles. Speed may drop to zero at reversals or repeated positions. Recheck both handles after moving a key.
+- **Check the measurements.** The file `camera-path.json` records the input, the actual object names, and Blender's evaluated camera and target positions for every frame. It also records the viewing direction `forward`, displacement since the previous frame `step`, speed per second `speed`, and change in orientation `turn_deg`. The sample travels about 3.605 m at a peak speed of about 0.694 m/s. In `check.json` from the reopened project, `motion.summary.cuts` should be empty and `pose_hold_to` should list only F176–192. After manual edits, save a new version and rerun the checks with a new report filename.
+- **Review changes to the copy.** The script reads only the version saved on disk. It retains the original cameras and timeline markers but removes existing camera bindings from markers in the active scene. See `summary.unbound_markers`. The copy uses the new frame dimensions, playback range, frame rate, and output prefix `//frames/path_`. It resets time remapping and disables the preview range, render region, Video Sequencer output, and compositor output. Check the relevant nodes and output paths before restoring any original postproduction effects. Keep all external assets available.
+- **Review the move in context.** Smooth interpolation produces speeds that vary with waypoint spacing and timing. Curves can overshoot the span between two points. The script checks the viewing direction at integer frames and reports an error if the camera coincides with its target or looks almost straight up or down. It provides no automatic collision avoidance or guarantee of stable orientation between frames. At a minimum, inspect the start, turns, end, and any close passes by furniture. Frame-by-frame evaluation can be slow in scenes with simulations.

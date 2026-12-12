@@ -1,4 +1,4 @@
 interface:
-  display_name: "Blender 空间建模与运镜"
-  short_description: "从参考图校准机位、搭建参数化木作，到可编辑运镜与逐帧遮挡检查"
-  default_prompt: "用 $blender-studio 根据参考图和尺寸搭建可编辑室内场景，校准机位，制作连续弧线白模运镜，并检查中段停顿、穿墙和主体遮挡。"
+  display_name: "Blender Studio"
+  short_description: "Model interiors, match cameras, and animate walkthroughs"
+  default_prompt: "Use $blender-studio to build an editable interior from my references and dimensions, match the camera, create a clay animation with a continuous camera arc, and check for pauses, wall crossings, and occlusions."

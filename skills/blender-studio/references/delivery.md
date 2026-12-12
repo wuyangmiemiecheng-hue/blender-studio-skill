@@ -1,36 +1,36 @@
-# 从小样到交付
+# From test renders to delivery
 
-按需查阅 [渲染与白模](#render)、[序列与视频](#video)、[交互漫游](#tour)、[复开与交接](#handoff)。命令示例从技能目录执行，实际项目优先把脚本路径、工程路径和输出改为绝对路径。PowerShell 中运行带空格的程序路径要加 `&`。用新目录保护原版。
+Go to [render settings and clay renders](#render), [image sequences and video](#video), [interactive tours](#tour), or [reopening and handoff](#handoff). Run the examples from the skill directory. For production, prefer absolute paths for scripts, projects, and outputs. In PowerShell, use `&` before a quoted executable path containing spaces. Work in a new directory to protect the original.
 
 <a id="render"></a>
-## 1　先锁可比较的条件
+## 1. Establish consistent render settings
 
-- 记录引擎、Blender 版本、焦距、传感器适配、镜头位移、曝光、View Transform、Look、分辨率百分比、像素宽高比、采样、随机种子和是否降噪。固定相机后看一组明暗、镜面、近景和最宽构图。小图先查形体，把关键局部按最终像素大小再看一次。
-- 同一画面做三次判断。白模看比例、轮廓与贴合；中性布光看木纹方向、石材尺度、接缝和粗糙度；目标布光看玻璃、倒影、天花暗角和窗外层次。镜面里出现亮点时先查无实体辅助灯的 glossy 可见性。室内全黑时先查相机是否卡墙、空间是否封闭、有无实际光源，再调曝光。
-- 白模交付保留源材质。独立副本或专用视图层使用 `material_override`，重开后清空覆盖并试渲一帧，确认能还原。统一覆盖可能会封住玻璃、抹掉灯纸的发光。需要透窗时分离表面做选择性替换。白模和黑白片有区别，环境光会染色。要求完全无色时先中和光源与世界，必要时对输出去饱和并验证色差。
-- 视口比成片暗时检查工作区、活动相机、是否开顶、Local View、着色模式、Use Scene Lights / World、隐藏集合与曝光。材质预览可能使用棚灯，实体白色显示也不会改变渲染节点。切到目标模式并重开确认。无法获取截图时只报告已核对的属性。
-- Python 使用 `node.type == "BSDF_PRINCIPLED"` 查节点，按输入口设置着色，`diffuse_color` 只管部分视口显示。跨版本检查 RNA 属性、枚举和异常；已有工程保留渲染器。导入资产先看世界包围盒、比例和底面，再决定落位。重名材质、共享网格和链接库都可能使局部改动扩散。
+- Record the render engine, Blender version, focal length, sensor fit, lens shift, exposure, View Transform, Look, resolution percentage, pixel aspect ratio, sample count, random seed, and denoising settings. Lock the cameras, then test bright and dark areas, reflective surfaces, close-ups, and the widest composition. Check form at low resolution and inspect critical details again at final pixel size.
+- Review the same composition in three passes. Use a clay render to assess proportions, silhouettes, and how components fit together. Under neutral lighting, inspect wood grain direction, stone texture scale, joints, and roughness. Under the intended lighting, inspect glazing, reflections, dark ceiling corners, and the depth of the exterior view. For bright spots in mirrors, first check the glossy visibility of fill lights without visible fixtures. If the interior renders black, check whether the camera is inside a wall, whether the room is sealed, and whether it has light sources before changing exposure.
+- Preserve the original materials when delivering a clay render. Set `material_override` in a separate copy or a dedicated view layer. Reopen the file, clear the override, and test a frame to confirm the materials can be restored. A blanket override can turn glass opaque and remove emission from paper lampshades. Separate surfaces and override them selectively if the view through the windows matters. Ambient lighting can tint a clay render. For a fully monochrome result, neutralize the lights and World first. Desaturate the output if necessary and check for residual color differences.
+- If the viewport looks darker than the finished render, check the workspace, active camera, whether the ceiling is open, Local View, shading mode, Use Scene Lights, Use Scene World, hidden collections, and exposure. Material Preview may use studio lighting. A white Solid view leaves the render shaders unchanged. Select the intended mode and reopen the file to verify it. If you cannot capture the viewport, report only the properties you verified.
+- In Python, find Principled BSDF nodes with `node.type == "BSDF_PRINCIPLED"` and edit their input sockets. The `diffuse_color` property controls only some viewport display modes. Check RNA properties, enum values, and exceptions across Blender versions. Retain the render engine in an existing project. Before placing imported assets, inspect their world-space bounding boxes, scale, and bottom surfaces. Check for identically named materials, shared meshes, and linked libraries that could spread a local edit to other objects.
 
-### 渲染前预算
+### Estimate render time and storage
 
-从镜面最多、模型最密、最暗的机位各出一张。首帧含内核编译，分开记录首帧和稳态时间。估算 `首帧 + (总帧数−1) × 稳态时间`，另计写盘、重试与编码。实测平均帧文件大小乘帧数，额外留出缓存、备份和最终视频。关注系统盘、输出盘、显存和内存提交量。空间不足先停在已完成帧，保留日志，串行运行重作业。
+Render a test frame from each of the most reflective, most geometry-intensive, and darkest views. The first frame can include time for kernel compilation. Record its time separately from the steady-state time per frame. Use `first frame + (frame count − 1) × steady-state time`, then allow for disk writes, retries, and encoding. Multiply the measured average frame size by the frame count and reserve additional space for caches, backups, and the final video. Monitor the system drive, output drive, GPU memory, and committed memory. If space runs low, stop at the last completed frame, keep the logs, and run resource-intensive jobs one at a time.
 
-任务临时目录应在有容量的盘上，按子进程设置 `TEMP`、`TMP`、`TMPDIR`，可单独指定 `BLENDER_USER_CONFIG` 与 `PYTHONPYCACHEPREFIX`。隔离配置会影响预设、设备和插件，需要重新验证。不要为一次渲染改分页文件、注册表、全局环境变量或全局启动文件。长镜头先检查合成器的 File Output 节点、VSE、缓存与绝对路径，避免副本把结果写回旧目录。
+Put temporary files on a drive with sufficient space. Set `TEMP`, `TMP`, and `TMPDIR` per subprocess. You can also isolate `BLENDER_USER_CONFIG` and `PYTHONPYCACHEPREFIX`. Recheck presets, devices, and add-ons after isolating configuration. Leave the paging file, registry, global environment variables, and global startup file unchanged for a one-off render. Before a long shot, inspect compositor File Output nodes, the Video Sequence Editor (VSE), caches, and absolute paths so a project copy cannot write back to the original directories.
 
 <a id="video"></a>
-## 2　检查工程、预演、批渲染、编码、复验
+## 2. Inspect, preview, render, encode, and verify
 
-以下以 [午后壁龛](demo.md) 的默认 13 秒 × 24 fps 为例。在生成的工程旁使用独立的新输出文件名。独立后台不会带入当前窗口里尚未保存的改动。`--disable-autoexec` 会限制依赖脚本的驱动，若运动和现场不符先记录差异、核对来源。仅运行可信脚本。
+This example uses the default 13-second [Afternoon Alcove](demo.md) shot at 24 fps. Choose unused output filenames alongside the generated project. A separate background process reads the saved file and cannot see unsaved changes in an open window. The `--disable-autoexec` flag can restrict scripted drivers. If the motion differs from the live session, document the discrepancy and verify the source. Run only trusted scripts.
 
 ```sh
 blender -b --factory-startup --disable-autoexec ./alcove-v01/studio.blend --python-exit-code 1 -P scripts/inspect_scene.py -- --json ./alcove-v01/check.json --motion
 ```
 
-[inspect_scene.py](../scripts/inspect_scene.py) 不保存工程。报告活动场景、实际 fps、帧区间、渲染比例、相机、材质覆盖、外链、文件贴图与未核图片。多场景时把 `-S "目标场景名"` 放在文件名后、`-P` 前，每个场景单独输出。报告存在不等于通过，还要查退出码。外部序列、UDIM、缓存、字体、音频、视频、链接库的间接依赖需单独迁移检查。动画另用 `--motion`，逐帧求值会触发模拟，超长项目先评估代价。
+[inspect_scene.py](../scripts/inspect_scene.py) reads the project without saving it. It reports the active scene, effective frame rate, frame range, render scale, camera, material overrides, external links, file textures, and unchecked images. For projects with multiple scenes, place `-S "Scene Name"` after the filename and before `-P`. Write a separate report for each scene. Check the exit code even when a report exists. Migrate and verify external sequences, UDIM tiles, caches, fonts, audio, video, and indirect dependencies of linked libraries separately. Add `--motion` for animation. Evaluating every frame can trigger simulations, so estimate the cost first for long sequences.
 
-- `motion.frames` 使用世界坐标和求值后的旋转，`distance` 是相邻帧的 Blender 单位距离。乘 `scale_length × fps` 得近似 m/s。`angle_deg × fps` 是总转动角速度。`peak_to` 是该步到达的帧，`cuts` 仅指活动相机改变。
-- `pose_hold_to` 只说明位置和旋转几乎不变。检查焦距、shift、物体运动和预期定格。按[逐帧验收](quality.md)启用运动区间、镜心穿越、主体遮挡和视频闪帧检测。默认报告没有这些限制。把最大跳变、镜头切换和遮挡点前后各半秒单独回放。
-- 默认演示工程自带输出 `//frames/arc_`。首次批渲前确认该目录未含旧帧。下面用明确的命名覆盖工程内输出路径，文件名放前，参数放后，渲染动作最后。使用同一帧率，检查帧步长 1，输出比例 100%。
+- `motion.frames` records world-space positions and evaluated rotations. The `distance` field measures travel between successive frames in Blender units. Multiply by `scale_length × fps` for approximate meters per second. The product `angle_deg × fps` gives total angular speed in degrees per second. The `peak_to` field identifies the arrival frame of the largest step. The `cuts` list covers active camera changes only.
+- `pose_hold_to` indicates nearly constant position and rotation. Check focal length, lens shift, object motion, and planned holds separately. Follow the [frame-by-frame checks](quality.md) to specify movement intervals and detect camera paths crossing surfaces, subject occlusion, and flashes in the video. The default report applies none of those limits. Replay the half-second before and after each large jump, camera switch, and occlusion.
+- The demo project defaults to `//frames/arc_`. Before the first batch render, check for older frames in that directory. The example below overrides the project’s output naming pattern. Put the filename first, then the options, and the render action last. Keep the frame rate consistent, set Frame Step to 1, and use 100% resolution.
 
 ```sh
 blender -b --factory-startup --disable-autoexec ./alcove-v01/studio.blend -o "//frames/arc_####" -F PNG -s 1 -e 312 -a
@@ -38,48 +38,48 @@ ffmpeg -n -framerate 24 -start_number 1 -i "./alcove-v01/frames/arc_%04d.png" -f
 python scripts/video_check.py ./alcove-v01/arc.mp4 --size 1280x720 --fps 24 --frames 312 --silent --sheet ./alcove-v01/sheet.jpg
 ```
 
-- 编码示例适用于无声、偶数尺寸、已显示变换的普通 SDR PNG。用于后期的线性 EXR 保留原位深与颜色管理信息，另出审片版。若使用原音，不要套用 `-an` 或 `--silent`，先核对起始时间、时间基和音画时长，再单独映射音轨。不得用变速或补帧掩盖丢帧。
-- 断点续渲先核对每帧是否能解码、尺寸和参数是否统一。将缺帧按连续区间分批，用 `-s 起帧 -e 尾帧 -a` 输出到新的修复目录。核对两侧衔接再整合。重新编码后复验。连续镜头局部替换也要核对色彩、噪声、速度、姿态和声轨。
-- [video_check.py](../scripts/video_check.py) 用 FFprobe 读取时间戳、FFmpeg 完整解码首条视频流，检查指定规格、相邻完全相同的解码帧和时间漂移。`--fps` 针对恒帧率，可用 `30000/1001`。`--silent` 要求没有音轨。报告帧序号从 0 开始，示例工程从 1 开始。重复帧列作线索，有损压缩会使肉眼静止的画面出现像素差异。抽帧表不能代替回放。
-- 人工复核开头、中间对位、尾帧与所有拼接点，按原速和慢速看近景掠过、曝光跳变、降噪闪烁、黑边、遮挡和动作完整性。白模检查异常彩色残留。输出说明区分“全片解码、抽帧看图、实际回放、用户验收”。
+- The encoding example produces silent video from standard SDR PNGs with even dimensions and the display transform already applied. For linear EXR files intended for postproduction, preserve the original bit depth and color management information and make a separate review copy. If retaining source audio, omit `-an` and `--silent`. Check start times, time bases, and audio and video durations before explicitly mapping the audio track. Never hide missing frames by retiming or interpolating footage.
+- Before resuming an interrupted render, confirm that each existing frame decodes and that dimensions and settings match. Group missing frames into contiguous ranges. Render each range to a new repair directory with `-s START -e END -a`. Check both ends of each repair before merging the sequence, then verify the new encode. For a partial replacement within a continuous shot, check color, noise, speed, pose, and audio across both joins.
+- [video_check.py](../scripts/video_check.py) reads timestamps with FFprobe and decodes the entire first video stream with FFmpeg. It checks the requested specifications, identical adjacent decoded frames, and timing drift. Use `--fps` for constant frame rates, including values such as `30000/1001`. The `--silent` flag requires a file with no audio track. Contact sheet indices and the raw list of exact repeats start at 0. The example project starts at frame 1, as do the optional frame checks unless you set `--first-frame`. Treat duplicate frames as leads for review. Lossy compression can introduce pixel differences in a visually static image. Play the video in addition to checking the contact sheet.
+- Review the opening, intermediate camera match, final frame, and every edit by eye. At normal speed and in slow motion, inspect foreground objects passing the camera, exposure jumps, denoising flicker, black borders, occlusion, and the completeness of each action. Check for unexpected color in clay renders. In the handoff, distinguish full-stream decoding, visual checks of sampled frames, actual playback, and client approval.
 
 <a id="tour"></a>
-## 3　先分清「能走」和「能环视」
+## 3. Choose a navigation format
 
-| 要求 | 交付方式 | 必做的验证 |
+| Client goal | Deliverable | Required checks |
 |---|---|---|
-| 在 Blender 随时转身、走过门 | 原生 Walk Navigation 工程 | 实际视口进入、移动、转身，测试帧率和近景 |
-| 高画质看任意方向，接受固定点切换 | Cycles 预渲染 2:1 经纬全景和离线导览 | 每点六向、接缝、起始朝向、双向可达性 |
-| 跟设计路线看一遍 | 可编辑相机动画与视频 | 视差、节奏、运动连续、编码完整性 |
+| Turn freely and walk through doors in Blender | Project prepared for native Walk Navigation | Enter the viewport, move, and turn. Measure the frame rate and inspect close-up details. |
+| Look in any direction at high quality and switch between fixed viewpoints | Prerendered Cycles panoramas in 2:1 equirectangular format and an offline viewer | Check six directions, seams, starting orientation, and routes in both directions at every viewpoint. |
+| Follow a planned route | Editable camera animation and video | Check parallax, pacing, motion continuity, and encoding integrity. |
 
-### Blender 内行走
+### Walk Navigation in Blender
 
-保留原版，另存漫游版。进入 Object Mode，退出局部视图与相机锁定，保存眼高和初始朝向；需要时关闭装饰叠加。先试场景灯光的渲染预览，再按性能选材质预览、间接光烘焙、低模代理、实例化和纹理分级。保留重要反射和材质识别度。门洞两边与转角要连贯，近看墙顶斑驳时检查贴图接缝、烘焙采样、投影方向、重复面和法线。
+Preserve the original and save a separate navigation copy. Enter Object Mode, leave Local View, disable Camera to View, and save the starting eye height and direction. Hide distracting overlays if needed. Try Rendered view with scene lighting first. Adjust performance with Material Preview, baked indirect lighting, low-poly proxies, instancing, or different texture resolutions. Preserve important reflections and keep materials recognizable. Check continuity on both sides of doorways and around corners. For blotchy wall and ceiling surfaces at close range, inspect texture seams, bake samples, projection direction, duplicate faces, and normals.
 
-默认键位可在 3D 视口按 Shift + Esc 下方的重音键，或 F3 搜索 Walk Navigation。WASD 移动，鼠标转向，Enter 确认，Esc 取消。若打开 Fly，直接用搜索选 Walk。不要把在相机视角下试走造成的相机移动保存进原版。选厨房转身、过门、走廊、玻璃边等路线，记录硬件、视口分辨率、模式和画面真正更新的帧率。帧率不可跨设备承诺。[实战记录](modeling-cases.md) 包含两层别墅的迭代。
+With the default keymap, place the pointer in the 3D Viewport and press Shift plus the grave accent key below Esc, or press F3 and search for Walk Navigation. Move with WASD, steer with the mouse, press Enter to confirm, or Esc to cancel. If the shortcut starts Fly, use search to select Walk. Avoid saving any camera movement from a navigation test in camera view back to the original project. Test routes that include turning in the kitchen, crossing a doorway, walking down a hallway, and passing near glass. Record the hardware, viewport resolution, shading mode, and actual viewport refresh rate in frames per second. Performance varies by device. The [modeling case studies](modeling-cases.md) describe revisions to a two-story villa.
 
-### 全屋点位全景实战
+### Whole-home panoramic tour
 
-一次全屋交付保留 18 张静帧，另做 16 个 8192×4096 点位和 30 条有方向跳转。案例的 Cycles 采样上限 64、自适应阈值 0.025、统一降噪和 JPEG 96 只作预算参考。
+One whole-home project retained 18 stills and added 16 viewpoints at 8192 × 4096 with 30 directional links. Use its Cycles settings only for budgeting. The project used a maximum of 64 samples, an adaptive threshold of 0.025, consistent denoising, and JPEG quality 96.
 
-1. 建平面站位图。每点记录唯一 ID、眼位、初始 yaw、图片、邻接点和箭头方向。选实际通道，避免贴近门扇、玻璃和镜面。推荐先用低分辨率样片确认地平线和可走方向。
-2. 在副本中选 Cycles，全景相机设为 Equirectangular，水平 360°、垂直 180°，正方形像素，比例 2:1。版本间检查 `camera.data.panorama_type` 等可用属性。用可识别的门框校准播放器与 Blender 方位，不直接假定正负号一致。
-3. 全幅高分辨率内存紧张时，先在小图验证边界裁切与整图坐标一致，再用相同投影分成 4 条带。保持全幅像素网格、通道、曝光和采样基线；写原始线性 EXR 与降噪辅助通道，按像素边界无缝拼接，整张统一降噪和显示变换。检查条带交界与左右环绕缝。逐条降噪容易产生接痕。
-4. 逐点查看前后左右上下、起始视角和镜中倒影。实例中镜面悬空白点来自无灯体补光，封闭储藏间黑图来自缺灯，阳台进场看错方向只需改初始 yaw。前两项在副本上改并重渲相应点，第三项只改导览。
-5. 从入口遍历邻接表，逐点检查返回路径和实际点击落点。用目标交付方式验证相对路径、离线加载和资源完整性。浏览器限制本地文件时可用只绑定 `127.0.0.1` 的静态服务，交付启动和结束方法。用户要在 Blender 里自由行走时，不能把点位导览算作已完成。
+1. Plot the viewpoints on a floor plan. Record a unique ID, eye position, initial yaw, image, neighboring viewpoints, and arrow directions for each. Choose actual circulation routes and keep clear of door leaves, glass, and mirrors. Test the horizon and available travel directions with low-resolution previews first.
+2. In a project copy, select Cycles and set the panoramic camera to Equirectangular with 360° horizontal and 180° vertical coverage, square pixels, and a 2:1 aspect ratio. Check which properties, including `camera.data.panorama_type`, are available in the installed Blender version. Use a recognizable door frame to align the viewer with Blender and verify each application’s yaw sign convention.
+3. If the full-resolution panorama strains memory, test a small image to confirm border crops align with full-frame coordinates. Render 4 strips with the same projection. Preserve the full-frame pixel grid, passes, exposure, and sampling settings. Save raw linear EXRs and denoising passes, join the strips on pixel boundaries, then denoise and apply the display transform to the full image. Inspect each strip boundary and the left-to-right wrap seam. Denoising strips separately can leave visible joins.
+4. At every viewpoint, look forward, back, left, right, up, and down. Inspect the starting view and mirror reflections. In this project, a fill light without a visible fixture created a floating white spot in a mirror, an unlit enclosed storage room rendered black, and the balcony opened facing the wrong direction. Correct the first two issues in a copy and render the affected views again. For the balcony, change only the initial yaw in the viewer.
+5. Starting at the entrance, follow the links between viewpoints. Check every return route and where each click actually lands. Test relative paths, offline loading, and asset completeness using the intended delivery method. If the browser restricts local files, use a static server bound only to `127.0.0.1` and include instructions for starting and stopping it. A fixed-viewpoint tour cannot fulfill a request for free movement inside Blender.
 
 <a id="handoff"></a>
-## 4　交接与再编辑
+## 4. Reopen the delivery and prepare for revisions
 
-把可编辑工程、预览、成片、必要外链和简短说明分开存放。在交付副本打包可打包资源，保留许可和来源。将整套交付复制到另一路径，独立打开，检查绝对路径是否仍偷偷引用旧盘、贴图丢失、缓存未带、视图层覆盖、活动相机、时间轴范围、帧率、分辨率、默认工作区。复拍代表帧。未提供的隐藏面、推定尺寸和未现场验证的流程写清楚。
+Keep the editable project, previews, final video, required external assets, and brief instructions separate. Pack supported resources into the delivery copy and retain licensing and source information. Copy the entire package to another location and open it in a fresh process. Check for absolute paths still pointing to the original drive, missing textures and caches, view layer overrides, the active camera, timeline range, frame rate, resolution, and default workspace. Render representative frames again. Document concealed surfaces for which no references were supplied, estimated dimensions, and workflows you could not test in the intended environment.
 
-可直接填写以下交付单。
+Use this handoff template.
 
 ```text
-当前版 / 基于哪一版 / 已被取代的旧版
-工程与预览入口 / 打开后可看到什么 / 按键和恢复材质方法
-本轮改动 / 明确保留项 / 推定尺寸与依据
-输出规格 / 是否有声音 / 特殊工具与外链
-实际核对的帧、机位、尺寸和文件 / 未核事项
-下次修改从哪个集合、参数、机位或帧段开始
+Current version / source version / superseded versions
+Project and preview locations / opening view / shortcuts and material restoration
+Changes / elements preserved / estimated dimensions and supporting evidence
+Output specifications / audio / special tools and external dependencies
+Frames, cameras, dimensions, and files verified / outstanding checks
+Collection, parameter, camera, or frame range to edit next
 ```

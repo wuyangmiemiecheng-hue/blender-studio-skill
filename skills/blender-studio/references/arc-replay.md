@@ -1,37 +1,37 @@
-# 重放运镜案例 A · 13 秒客厅弧线
+# Recreate the 13-second living room arc from Case A
 
-[arc_replay.py](../scripts/arc_replay.py) 用已完成白模项目的实际摄影机参数重建运动。只带出三点贝塞尔轨道、相机、三个原机位指示和时间标记。原项目的墙、家具、灯光与贴图均不在文件中。空场景直接渲染没有室内画面。要看有物件的练习场景，用独立的 [studio_demo.py](../scripts/studio_demo.py)。
+[arc_replay.py](../scripts/arc_replay.py) reconstructs the camera move using parameters from a finished clay render. It creates a three-point Bézier path, the camera, three reference poses, and timeline markers. The file excludes the original walls, furniture, lights, and textures. Rendering the empty scene will produce no interior view. For a furnished practice scene, use the separate [studio_demo.py](../scripts/studio_demo.py) script.
 
-## 运行
+## Run the script
 
-从技能根目录运行，若 Blender 不在 PATH，把 `blender` 换成检测到的可执行文件。在 PowerShell 中，带空格的路径用 `& "完整路径"` 调用。演示要求独立后台进程、出厂启动、无输入工程，且输出目录尚不存在。不要在 MCP 已连接的现场窗口中执行。
+Run the command from the skill root. If Blender is outside your PATH, replace `blender` with the detected executable path. In PowerShell, use `& "full path"` for a path containing spaces. This demo requires a separate background process, factory startup settings, no input project, and an output directory that does not yet exist. Never run it in a live Blender window connected to MCP.
 
 ```sh
 blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P scripts/arc_replay.py -- --out ./arc-take-01
 ```
 
-| 输出 | 如何读 |
+| Output | How to read it |
 | --- | --- |
-| `arc-replay.blend` | 打开后定位 F144。`01 - Arc rig` 内是可编辑相机与轨道。`02 - Original poses (viewport only)` 内的三个箭头标出初始视线，修改后可对照。 |
-| `arc-map.svg` | 浏览器打开。俯视图上方为 +Y，每格 1 m。绿色是镜心轨迹，橙色是相机视线。右下角为逐帧速度。 |
-| `arc-report.json` | `summary` 给出总路程、中段速度、运动间隔数和静止段最大单步位移。`frames` 有全部 390 帧的眼位、单位前向量、焦距、步长、速度。 |
+| `arc-replay.blend` | The file opens at F144. The `01 - Arc rig` collection contains the editable camera and path. Three arrows in `02 - Original poses (viewport only)` preserve the original viewing directions for comparison after edits. |
+| `arc-map.svg` | Open in a browser. In plan view, +Y points up and each grid square measures 1 m across. Green shows the camera path, orange shows viewing directions, and the lower-right plot shows speed by frame. |
+| `arc-report.json` | The `summary` section gives total distance, cruising speed, the number of moving intervals, and the largest single step during the hold. The `frames` array records eye position, unit forward vector, focal length, step length, and speed for all 390 frames. |
 
-## 与终版对照
+## Compare the reconstruction with the final shot
 
-Blender 5.2.4 LTS 后台分别重开原工程与生成文件。在每个整数帧取依赖图求值后的世界矩阵、焦距、传感器高度、水平与垂直移轴、由相邻位置差求出的速度。此环境的 390 帧逐项最大绝对差均为 0。这里验证的是摄影机参数，画面中的遮挡和碰撞依赖实际场景。
+The original project and the generated file were reopened separately in Blender 5.2.4 LTS in background mode. The comparison sampled the evaluated world matrix from the dependency graph, focal length, sensor height, horizontal and vertical lens shift, and speed calculated from consecutive positions at every integer frame. In this environment, the maximum absolute difference was 0 for each quantity across all 390 frames. Occlusion and collision checks still require the actual scene geometry.
 
-| 帧 | 眼位 XYZ，单位 m | 水平朝向 | 上一帧到本帧速度 |
+| Frame | Eye position XYZ (m) | Heading | Speed from the previous frame |
 | --- | --- | --- | --- |
-| 1 | −3.2962, −6.0034, 1.3053 | −0.14° | 起点 |
+| 1 | −3.2962, −6.0034, 1.3053 | −0.14° | Start |
 | 144 | −0.0035, −5.9796, 1.2889 | +24.34° | 0.75804 m/s |
 | 363 | −1.0705, −10.9384, 1.2707 | +37.74° | 0.02707 m/s |
-| 390 | 同 F363 | +37.74° | 0 m/s |
+| 390 | Same as F363 | +37.74° | 0 m/s |
 
-朝向从世界 +Y 朝 +X 量取为正。起点到 F363 连续走过约 8.846 m，F117 到 F186 的 69 个间隔平均速度为 0.75803 m/s。F363 已抵达终点，F364 开始帧间位移为零。竖幅 1080 × 1920，30 fps，固定焦距约 35.649 mm，竖向传感器高约 25.964 mm。
+Heading increases from world +Y toward +X. The camera travels continuously for about 8.846 m from the start through F363. Its mean speed over the 69 intervals from F117 to F186 is 0.75803 m/s. It reaches the end at F363, and the displacement between frames is zero starting at F364. The shot uses a 1080 × 1920 portrait frame at 30 fps, a fixed focal length of approximately 35.649 mm, and a vertical sensor height of approximately 25.964 mm.
 
-## 迁移到另一间房
+## Adapt the rig to another room
 
-1. 在新工程副本中用 文件 → 追加 进入 `arc-replay.blend` 的 Collection，选 `01 - Arc rig`，指定 `Arc - 13s` 为活动相机。仅追加集合不会带入场景的时长、帧率、画幅或时间标记，按需单独恢复。先检查原项目有无绑定相机的标记。
-2. 选 `Rail - edit in Tab`，按 Tab 调起点、中点、终点和手柄。轨道控制位置，相机朝向在独立通道上。调轨道后要复查目标是否仍在画面内，尤其是过柱和后拉时。
-3. 在动作编辑器或曲线编辑器选相机。`Travel` 的五个关键点控制 Follow Path 进度，`View` 的 X、Z 旋转各十个关键点控制俯仰与水平转向。改变弧长后重新测 F144 是否仍通过所需构图。通过点保留非零速度。若平移结束时间变化，连同视线和停留段一起核对。
-4. 三个箭头、SVG 与 JSON 记录生成时的基线，手动修改工程后不会自动刷新。另存新版，用 [inspect_scene.py](../scripts/inspect_scene.py) 加 `--motion` 复测，按 [运镜核验](camera.md) 检查关键帧、门槛净空和实际画面。原镜头为什么要把中间构图提前到 F144，见 [案例 A](motion-cases.md)。
+1. Work in a copy of the destination project. Check for existing camera bindings on timeline markers. Choose File → Append, open the Collection folder in `arc-replay.blend`, and select `01 - Arc rig`. Set `Arc - 13s` as the active camera. Appending a collection leaves behind the source scene's duration, frame rate, frame dimensions, and timeline markers. Restore these separately as needed.
+2. Select `Rail - edit in Tab` and press Tab to adjust the start, intermediate point, end, and handles. The path controls position. Separate channels control orientation. After editing the path, check that the target stays in frame, particularly as the camera passes columns or pulls back.
+3. Select the camera in the Action Editor or Graph Editor. Five keys under `Travel` control Follow Path progress. Under `View`, ten X rotation keys control tilt and ten Z rotation keys control pan. After changing the arc length, check that the camera still passes through the intended composition at F144 with nonzero speed. If you retime the end of the translation, review the viewing direction and the final hold together.
+4. The three arrows, SVG, and JSON capture the original move at generation time. Manual edits do not update them. Save a new version, rerun [inspect_scene.py](../scripts/inspect_scene.py) with `--motion`, and follow the [camera review procedure](camera.md) to inspect keyframes, doorway clearance, and rendered frames. [Case A](motion-cases.md) explains the decision to move the intermediate composition forward to F144.

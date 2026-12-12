@@ -1,38 +1,40 @@
-# 从毫米尺寸生成可编辑木作
+# Build editable millwork from millimeter dimensions
 
-> 3.6 米整墙，窗洞净宽 2.4 米，左右各留 600 毫米通高书格。窗下四扇门等宽，周边和扇间都留 3 毫米。台面与窗台齐平。窗上做一道向上开口的长槽。
+> Fit out a 3.6 m wall around a 2.4 m clear window opening. Leave 600 mm on each side for full-height bookcases. Give the base cabinet four equal doors with 3 mm reveals around the perimeter and between doors. Align the countertop with the sill and add a continuous upward-opening channel above the window.
 
-从技能目录运行 [joinery.py](../scripts/joinery.py)。示例输入是 [window-seat.json](../assets/window-seat.json)。所有长度用毫米，轴向顺序 X、Y、Z。输出选择新目录。
+Run [joinery.py](../scripts/joinery.py) from the skill root with the sample [window-seat.json](../assets/window-seat.json). All lengths are in millimeters, with coordinates in X, Y, Z order. Choose a new output directory.
 
 ```sh
 blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P scripts/joinery.py -- --config assets/window-seat.json --out ./wall-v01 --preview
 blender -b --factory-startup --disable-autoexec ./wall-v01/assembly.blend --python-exit-code 1 -P scripts/inspect_scene.py -- --json ./wall-v01/check.json
 ```
 
-在 `assembly.blend` 展开 Joinery。六个空物体控制整组移动，子网格可独立编辑，倒角仍是修改器。`parts.json` 含输入和各件的名义尺寸、父级原点、转角、局部最小角点及实际对象名。`--preview` 会用 Cycles 渲染一张轴测图。
+Expand the Joinery collection in `assembly.blend`. In the example, six Empty objects let you move each assembly as a unit. Each child mesh remains independently editable, and the bevels remain live modifiers. The `parts.json` file records the input and each part's nominal dimensions, parent origin, rotation, local minimum corner, and actual object name. The `--preview` option renders an axonometric view in Cycles.
 
-## 配置规则
+## Configure the assembly
 
-根节点 `components` 为数组。每组有唯一 `id`、类型 `kind` 与世界坐标 `at`。可选 `yaw` 为绕局部原点、从 +Z 俯视逆时针的角度。局部 X 向右，Y 从正面向后，Z 向上。常规组件原点在左前下方。`size` 顺序为宽、深、高。可用 `finish` 统一指定 lime、oak、stone、shadow 或 sage 示意色。
+The top-level `components` array contains one entry per assembly. Each has a unique `id`, a type in `kind`, and a world position in `at`. The optional `yaw` angle rotates the assembly about its local origin in degrees, counterclockwise when viewed from +Z. Local X runs right, Y runs front to back, and Z runs up. Most components use the lower front-left corner as their origin. The `size` array lists width, depth, and height. Use `finish` to assign a schematic color from `lime`, `oak`, `stone`, `shadow`, or `sage`.
 
-| kind | 参数 | 构造 |
-|---|---|---|
-| wall | size，可选 opening = [距左, 离地, 洞宽, 洞高] | 单个矩形开口，左右和上下墙段分别成体。离地为 0 可作门洞。多个洞口先按实墙分段。 |
-| cabinet | size，bays 默认 1，shelves 默认 0，panel 默认 18，doors 默认 false，gap 默认 3 | 各列等宽，每列设同样数量的中间层板。总深含背板及可选门板。侧板、背板、分隔板、顶底、层板与门板同厚。 |
-| panel | size | 单块台板、垫板、封边或补板。 |
-| channel | length，clearance = [净宽, 净高]，rim，base | 原点在墙面与底板底的交线左端。向 −Y 外挑，墙作内壁，底和外沿独立。沿顶标高减净高和底厚得到原点 Z。 |
+| `kind` | Parameters | Construction |
+| --- | --- | --- |
+| `wall` | `size`, optional `opening = [left offset, sill height, opening width, opening height]` | One rectangular opening with separate wall solids at the sides, head, and sill. Set sill height to 0 for a doorway. Divide walls with multiple openings into sections at solid piers. |
+| `cabinet` | `size`, defaults of `bays = 1`, `shelves = 0`, `panel = 18`, `doors = false`, `gap = 3` | Equal-width bays with the same number of intermediate shelves in each. Overall depth includes the back and optional doors. The sides, back, dividers, top, bottom, shelves, and doors share one thickness. |
+| `panel` | `size` | A single countertop, shim, edge trim, or filler panel. |
+| `channel` | `length`, `clearance = [clear width, clear height]`, `rim`, `base` | Place the origin at the left end of the line where the underside of the base meets the wall face. The channel projects toward −Y. The wall forms its inner face. The base and outer lip are separate pieces. Subtract the clear height and base thickness from the top of the lip to find the origin's Z coordinate. |
 
-## 用尺寸复核
+## Verify the dimensions
 
-- 墙高 2800。洞口底标高 900，洞高 1550，顶标高 2450。台面厚 40，低柜高 860。侧柜进深 365，低柜 520，台面 550，前缘挑出 30。
-- 四扇门共有五道缝，单扇宽 (2400 − 5 × 3) ÷ 4 = 596.25。柜内五块竖板各厚 18，单格净宽 (2400 − 5 × 18) ÷ 4 = 577.5。门板和柜内开间分开核算。
-- 墙槽长 2400，净宽 100、净高 80、外沿厚 20、底厚 20。总挑出 120，总高 100，底标高 2540。底板占满外挑，外沿从底板顶开始，两件无体积重叠。
-- 按示例应有 51 个网格。规格改成三扇门时只改 Base 的 `bays` 为 3，重新生成到新路径，单扇变为 796 mm。墙洞和台板仍保持原宽。调整窗洞总宽时另算左右书格、柜宽和台板，跨组件尺寸不会自动联动。
+- **Wall and countertop.** The wall is 2800 mm high. The opening starts at 900 mm and rises 1550 mm to a head elevation of 2450 mm. A 40 mm countertop sits on a base cabinet 860 mm high. The bookcases are 365 mm deep, the base cabinet 520 mm, and the countertop 550 mm, leaving a 30 mm front overhang.
+- **Doors and bays.** Four doors require five reveals. Each door measures (2400 − 5 × 3) ÷ 4 = 596.25 mm wide. The cabinet has five vertical panels, each 18 mm thick, giving a clear bay width of (2400 − 5 × 18) ÷ 4 = 577.5 mm. Calculate door widths and interior clearances separately.
+- **Channel.** The channel runs 2400 mm, with a clear width of 100 mm and a clear height of 80 mm. Both the 20 mm lip and the 20 mm base contribute to the outer profile. Overall projection is 120 mm, overall height is 100 mm, and the underside elevation is 2540 mm. The base spans the full projection. The lip starts at the top of the base, so the two solids share no volume.
+- **Revision check.** The example produces 51 meshes. To switch to three doors, change only `bays` on Base to 3 and regenerate in a new directory. Each door now measures 796 mm wide. The wall opening and countertop retain their original widths. If you change the overall opening width, recalculate the flanking bookcases, base cabinet, and countertop. Dimensions across components are independent.
 
-## 加到已有文件
+## Add millwork to an existing project
 
 ```sh
 blender -b --factory-startup --disable-autoexec ./room.blend --python-exit-code 1 -P scripts/joinery.py -- --config ./my-wall.json --out ./room-v02
 ```
 
-在副本中添加组件，按场景 `scale_length` 换算，保留原机位和灯光。此时省略 `--preview`。脚本只追加，重复试算从原基线重跑，避免重叠。参数保存在 JSON，编辑 JSON 后需要重新生成。板件清单不含五金、封边扣量、加工余量、受力或安装校核，只用于方案与可视化。
+The script adds the components to a copy, converts dimensions using the scene's `scale_length`, and preserves existing cameras and lights. Omit `--preview` in this mode. The script appends new objects each time. Regenerate from the original baseline for each iteration to avoid overlapping assemblies. Parameters live in the JSON file, so edits require another run.
+
+Use the parts list for design development and visualization only. It excludes hardware, deductions for edge banding, machining allowances, structural checks, and installation clearances.

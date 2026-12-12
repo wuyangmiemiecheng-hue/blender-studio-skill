@@ -1,54 +1,54 @@
-# 午后壁龛 · 一次跑通建模、布光、运镜和预览
+# Afternoon Alcove
 
-第一次部署可用这个原创小景验收离线流程。它只用 Blender 内置的 Python 和 Cycles，模型、木纹、纸灯、装饰画均由[脚本](../scripts/studio_demo.py)生成。它覆盖镜头内的房间范围，背后留有补光开口。需要自由漫游或全景时，应先补齐其余墙面和窗外环境。
+Use this original scene to test modeling, lighting, camera animation, and preview rendering offline. The [scene generator](../scripts/studio_demo.py) builds the geometry, wood grain, paper pendant, and framed artwork using only Blender’s bundled Python and Cycles. The set covers the camera’s field of view and leaves an opening behind the camera for fill light. Complete the remaining walls and the view outside the window before planning a walkthrough or panorama.
 
-## 运行
+## Run the demo
 
-在 `SKILL.md` 所在目录运行。若 Blender 不在 PATH，将命令首个 `blender` 换成检测到的可执行文件。PowerShell 中用 `& "完整路径"` 执行。也可以在自己的项目目录使用脚本绝对路径，把输出留在项目里。
+Run these commands from the directory containing `SKILL.md`. If Blender is missing from PATH, replace the first `blender` in each command with the executable path you verified. In PowerShell, use `& "full path"`. To keep the output in your project, run the commands from your project directory and use the absolute path to the script.
 
 ```sh
 blender -b --factory-startup --python-exit-code 1 -P scripts/studio_demo.py -- --out ./alcove-v01 --preview
 blender -b --factory-startup --python-exit-code 1 -P scripts/studio_demo.py -- --out ./alcove-v02 --portrait --clay --preview --seconds 13 --fps 24
 ```
 
-每条命令都独立建场。给 `--out` 一个**尚不存在**的目录，重跑改版本号。仅在独立后台进程使用，勿把脚本粘进当前工程或 MCP。遇到已加载的文件、未保存的修改或已存在的目录，脚本会退出。
+Each command builds a separate scene. Give `--out` a directory that **does not yet exist** and increment the version number for each run. Use a separate background process. Never paste the script into an open project or run it through MCP. The script exits if a file is already open, the scene has unsaved changes, or the output directory exists.
 
-只想用几秒钟的短镜头检查流程，可以用以下已验证的竖屏测试。它在 F1、13、24 各渲一张 432×768 的预览并生成 720×1280 的可编辑工程。原轨道压至两秒后运动很快，首尾关键帧的速度也可能有轻微起伏；正式制作按目标时长调节手柄和取景。
+For a quick check, try this tested two-second portrait shot. It renders 432 × 768 previews at frames 1, 13, and 24 and saves an editable 720 × 1280 project. Compressing the full path into two seconds makes the move fast, with possible slight speed variations near the first and last keyframes. Adjust the curve handles and framing for the intended running time before production.
 
 ```sh
 blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P scripts/studio_demo.py -- --out ./alcove-v03 --portrait --clay --preview --seconds 2 --fps 12
 ```
 
-| 参数 | 实际效果 |
+| Option | Effect |
 |---|---|
-| `--out` | 写入 `studio.blend`，打开后默认显示当前相机视角。按空格预览运动，F12 查看材质和光影。 |
-| `--preview` | 保存工程后再渲染 `start.png`、`middle.png`、`end.png`。预览为 60% 分辨率、16 采样，工程保留 100%、36 采样。 |
-| `--seconds`、`--fps` | 默认 13 秒、24 fps。帧数取 `round(seconds * fps)`，首帧 1，尾帧等于帧数。若改成 4 秒，走完同一条路径会快 3.25 倍。 |
-| `--portrait` | 横版 1280×720、24 mm 改为竖版 720×1280、31 mm，缩小目标横移量，让壁龛和前景成为主体。 |
-| `--clay` | 视图层使用 `Clay • override`。要恢复，清空「视图层属性 → 覆盖 → 材质覆盖」，渲染一帧核对。若实体模式仍白，将着色菜单里的颜色从单一改回材质。 |
-| `--gpu` | 在本次进程中尝试选用可用的 Cycles GPU 后端，未发现时保留 CPU。显卡渲染失败时取消该选项并换新目录。再次打开工程后核对本机设备设置。 |
+| `--out` | Saves `studio.blend` in the specified directory. The file opens in the active camera view. Press Spacebar to preview the move or F12 to inspect materials and lighting. |
+| `--preview` | After saving the project, renders `start.png`, `middle.png`, and `end.png` at 60% resolution and 16 samples. The saved project retains 100% resolution and 36 samples. |
+| `--seconds`, `--fps` | Defaults to 13 seconds at 24 fps. The frame count is `round(seconds * fps)`. The first frame is 1 and the last equals the frame count. At 4 seconds, the camera travels the same path 3.25 times as fast. |
+| `--portrait` | Switches from 1280 × 720 landscape at 24 mm to 720 × 1280 portrait at 31 mm. Reduces the lateral travel of the camera target to emphasize the alcove and foreground. |
+| `--clay` | Sets the view layer’s material override to `Clay • override` for a clay render. To restore the original materials, clear View Layer Properties → Overrides → Material Override and render a test frame. If Solid mode still looks white, open Viewport Shading and change Color from Single to Material. |
+| `--gpu` | Tries to select an available Cycles GPU backend for this process. If none is available, rendering stays on the CPU. If GPU rendering fails, omit the flag and use a new output directory. Check the local device settings when you reopen the project. |
 
-只要首中尾三图时，到这里即可。整段渲染另行执行，先确认输出目录里没有要保留的同名序列。以下命令按默认横版设置在工程旁生成 `frames/arc_0001.png` 至 `arc_0312.png`。
+If you only need the opening, middle, and closing frames, stop here. To render the full animation, first check the output directory for any existing sequence you want to keep. This command uses the default landscape settings and writes `frames/arc_0001.png` through `arc_0312.png` alongside the project.
 
 ```sh
 blender -b --factory-startup ./alcove-v01/studio.blend -a
 ```
 
-## 怎样改成自己的镜头
+## Adapt the shot
 
-1. **先定尺度。** `shell()` 以米为单位，壁龛净宽 2.80、起拱高 1.38、拱顶高 2.78。16 块板节距 175 mm、面宽 172 mm，板缝后设暗底。更改宽度时同步算侧墙、板宽、座面和抽面，检查两侧最小缝隙。木饰面用局部坐标拉长噪声，柜门横纹、背板竖纹各用一套比例。
-2. **再看纵深。** 前景圆桌离镜头最近，中景是长凳和纸灯，后景画框固定。关闭整个 `04` 集合比较视差，再打开核对桌面有没有挡住抽面。白模覆盖会消除灯纸的自发光，窗侧的太阳和面光仍在，适合检查轮廓与阴影。
-3. **位置和朝向分开算。** `shot()` 将路径中心设在平面坐标 `(0, 1.22)`。角度从 −25° 转至 +26°，半径从 4.29 m 缩至 3.77 m，机高从 1.39 m 降至 1.155 m。横版视线目标的 X 从 −0.48 m 到 +0.36 m。相机沿弧线向右走，同时向左摇，让主体留在画面内。整个过程保持定焦。
-4. **在时间线上调节。** 对归一化时间 `u`，用 `s = u − 0.48 sin(2πu)/(2π)` 推进位置与朝向。默认 17 组可编辑的位置、欧拉角关键帧，帧间由 Blender 的 Bézier 曲线插值。选中 `Arc • camera` 后可在曲线编辑器修改，脚本中的目标点只参与计算。直接修改相机关键帧即可，无需寻找跟踪对象。
+1. **Establish scale.** The `shell()` function uses meters. The alcove has a clear width of 2.80 m, a spring line at 1.38 m, and a crown at 2.78 m. The 16 panels have a face width of 172 mm and a center-to-center spacing of 175 mm, with dark backing behind the joints. If you change the opening width, recalculate the side walls, panel widths, seat, and drawer fronts. Check the minimum gaps on both sides. The wood shader stretches noise in local coordinates, with separate scale settings for horizontal grain on cabinet doors and vertical grain on the back panels.
+2. **Check depth and parallax.** The round table is closest to the camera, the bench and paper pendant occupy the middle ground, and the framed print stays fixed in the background. Hide collection `04` to compare parallax, then show it again to check whether the tabletop obscures the drawer fronts. The clay override removes emission from the paper shade. The Sun and Area lights by the window remain active, so you can still judge silhouettes and shadows.
+3. **Control position and aim separately.** The `shot()` function centers the path at `(0, 1.22)` in plan. The angle sweeps from −25° to +26°, the radius decreases from 4.29 m to 3.77 m, and the camera height drops from 1.39 m to 1.155 m. In landscape orientation, the target’s X coordinate moves from −0.48 m to +0.36 m. The camera travels right along the arc while panning left to keep the subject in frame. The focal length stays fixed.
+4. **Refine the timing.** For normalized time `u`, the script uses `s = u − 0.48 sin(2πu)/(2π)` to advance both position and aim. By default, Blender interpolates between 17 editable sets of location and Euler rotation keyframes using Bézier curves. Select `Arc • camera` and edit its keys in the Graph Editor. The script computes the target point internally, so there is no separate tracking object to adjust.
 
-| 默认时间标记 | 检查画面 | 偏差出现时先改 |
+| Default marker and frame | What to check | First adjustment |
 |---|---|---|
-| Reveal · 1 | 花器与枝叶引入，横版可见整盏灯 | 若灯切边，调整起始朝向，再考虑焦距 |
-| Niche · 157 | 拱顶有余量，桌面从画面下部经过 | 检查机高与俯仰，别抬高整套模型 |
-| Settle · 312 | 背板侧向深度清晰，横版露出书架 | 灯与拱顶相切时，调整末端机位和视线 |
+| Reveal · 1 | The vase and foliage lead the eye into the shot. The full pendant is visible in landscape. | If the pendant clips the edge, adjust the opening camera angle before changing focal length. |
+| Niche · 157 | Leave space above the arch. The tabletop passes through the lower part of the frame. | Check camera height and tilt. Leave the model at its original elevation. |
+| Settle · 312 | The oblique view shows the depth of the back panels and reveals the shelving in landscape. | If the pendant just touches the arch in projection, adjust the final camera position and aim. |
 
-横版在 Blender 5.2.4 中按 312 帧逐帧取样，累计位移约 3.63 m，横摇约 36.6°。复刻时可以把这两项与自己的场地大小、时长一起看。首中尾三张图能判断取景，连贯性还要回放中间帧。
+Sampling all 312 frames of the landscape shot in Blender 5.2.4 gave approximately 3.63 m of camera travel and 36.6° of pan. Compare these values with the size of your space and the duration of your shot. Three stills are enough to assess framing. Play through the intervening frames to judge continuity.
 
-## 一条可直接发给 Agent 的修改指令
+## Sample revision request
 
-> 用「午后壁龛」先出 13 秒横版白模和材质版，保持同一机位与帧率。请把中段桌面遮挡降到最低，保留左右两侧花器与灯的层次，别靠变焦解决。先给两版第 1、157、312 帧的对照，再根据画面检查前后各半秒是否停顿。交付可编辑工程，说明你动了机位、朝向还是家具，并告诉我怎样恢复原材质。
+> Create a 13-second landscape shot of Afternoon Alcove. Give me a clay render and a fully shaded version using the same camera move and frame rate. Minimize obstruction from the tabletop midway through the shot. Keep the sense of depth between the vase on the left and the pendant on the right, and keep the focal length fixed. Show both versions side by side at frames 1, 157, and 312. Check the half-second on either side of each reference frame, where available, for unintended pauses. Deliver an editable project, tell me whether you changed the camera position, aim, or furniture placement, and explain how to restore the original materials.

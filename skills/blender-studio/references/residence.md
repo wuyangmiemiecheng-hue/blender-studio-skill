@@ -1,90 +1,94 @@
-# 建立住宅灰模及四机位
+# One residential blockout, four camera views
 
-这次项目从四张住宅照片开始。第一版交付同一份可编辑工程和四张 4∶5 竖图，后两轮集中修正卧室。以下参数来自各版工程、构建脚本和复开记录。照片缺少完整平面与施工标注，尺寸表达模型里的空间关系。复做时用自己的参考校准尺度、轴线和灯光。
+Four residential photographs formed the brief. The first delivery included one editable project and four 4:5 portrait renders. The next two rounds focused on the bedroom. The dimensions and camera settings below come from versioned projects, build scripts, and checks made after reopening the files. The references lacked a complete floor plan and construction dimensions, so the measurements describe relationships within the model. Recalibrate scale, axes, and lighting against your own references.
 
-## 1. 把四张照片还原为三个布景
+## 1. Map four photographs to three sets
 
-01 看床尾、窄窗和嵌入式书桌。02 看花园窗和双人窗座。03 从楼梯旁看高柜端龛，04 从对面看岛台。**03 与 04 的岛台、龙头、抽屉、高柜与顶梁连续**，应在同一个餐厨空间内反向取景。卧室和客厅各自独立，缺少证据的跨房动线不拼接。
+View 01 looks toward the foot of the bed, a narrow window, and a built-in desk. View 02 shows a garden window with a seat for two. View 03 looks from the stairs toward a niche at the end of a tall cabinet run. View 04 looks back at the island from the opposite side.
 
-1. 新建米制场景，1 BU = 1 m，以完成地面为 Z=0。分卧室、客厅、餐厨三个根集合，各自包含建筑、固定木作、活动家具、软装、窗外、灯光和相机子集合。
-2. 各房间在自己的局部坐标里搭建。原工程将各组顶层对象及相机、灯挂到对应空物体，根对象沿世界 X 分别放在 0、60、120 m。间距只为分开编辑。如果改用其他布局，表中的局部坐标需随根对象变换一次。
-3. 先搭外壳、真洞口与家具包络，放四个机位看相互遮挡。尤其要同时看 03、04，再定展示龛端面和岛台长轴。用简单材质做小图，通过后再加板件、线脚和织物。
+**Views 03 and 04 share the same island, faucet, drawers, tall cabinets, and overhead beam.** Match both cameras in a single kitchen and dining set. Keep the bedroom and living room separate until references establish how the rooms connect.
 
-## 2. 按四个画面搭建 V01
+1. Create a metric scene with 1 BU = 1 m and the finished floor at Z=0. Give the bedroom, living room, and kitchen and dining area separate root collections. Within each, group architecture, fixed millwork, movable furniture, soft furnishings, exterior scenery, lights, and cameras into subcollections.
+2. Build each room in local coordinates. In the original project, each room's top-level objects, cameras, and lights were parented to an Empty. The three roots sat at world X positions of 0, 60, and 120 m. This spacing simply kept the sets separate for editing. If you change the layout, apply the corresponding root transform once to the local coordinates in the tables.
+3. Block out the shell, actual openings, and furniture envelopes first. Set up all four views to check occlusion. Assess 03 and 04 together before committing to the niche end panel and the long axis of the island. Test at low resolution with simple materials. Add panel construction, trim profiles, and textiles once the framing works.
 
-下表数值单位为毫米，净高取自各机位上下射线命中的地面与顶面。
+## 2. Build V01 around the four views
 
-| 机位 | 首版关键尺寸 | 画面检查 |
+All dimensions in the table are in millimeters. Clear heights come from rays cast up and down at each camera position to locate the ceiling and floor.
+
+| View | Key dimensions in V01 | What to check in frame |
 | --- | --- | --- |
-| 01 卧室 | 净高 2850。桌面高 753、深 581、厚 31，桌下净宽 1227 | 左侧厚帘与纱帘有前后层次，正中窄窗下的桌面与右侧柜体相接。下文保留了纠错前的比例 |
-| 02 客厅 | 净高 2800。窗洞宽 1862，窗下口至上口为 445–2319。坐板 1768 × 575 × 36，坐高 446 | 窗座左右端撑与前缘可辨，右侧高门完整，左前景沙发和右前景脚凳留出中间通道 |
-| 03 楼梯端龛 | 机位净高 2840。梯段宽 1220，16 级，每级高 175.5、进深 268。龛净宽约 753、深约 330，搁板厚 25、板顶高 921 | 画面左侧扶手与踏步带出高差，右侧花器落在柜端石板上，龛后是柜身 |
-| 04 岛台 | 机位净高 2840。台面 3140 × 1080，顶高 900、厚 28。坐席段约 1100，退进约 340–360，凳高约 639，工作通道约 1460 | 近端看见坐席退进，远端能读出水槽、龙头、炉头、烟机和后排工作台的相对位置 |
+| 01 · Bedroom | Clear height 2850. Desktop height 753, depth 581, thickness 31. Clear width below desk 1227. | The drape and sheer on the left occupy distinct depth planes. The desktop below the central narrow window meets the cabinet on the right. These dimensions document the proportions before correction. |
+| 02 · Living room | Clear height 2800. Window opening width 1862, sill and head elevations 445 and 2319. Seat slab 1768 × 575 × 36, seat height 446. | Both end supports and the front edge of the window seat are legible. The tall door on the right stays in frame. The foreground sofa on the left and ottoman on the right leave a clear central aisle. |
+| 03 · Stair-side niche | Clear height at camera 2840. Stair width 1220, 16 steps with 175.5 rise and 268 run. Niche clear width about 753, depth about 330. Shelf thickness 25, top elevation 921. | The handrail and treads on the left establish the change in level. On the right, the vase rests on the stone shelf at the end of the cabinet. The cabinet body continues behind the niche. |
+| 04 · Island | Clear height at camera 2840. Countertop 3140 × 1080, top elevation 900, thickness 28. Seating length about 1100, recess about 340–360, stool height about 639, work aisle about 1460. | Show the seating recess at the near end. At the far end, make the relative positions of the sink, faucet, cooktop, hood, and rear work surface clear. |
 
-**01 先窗再桌**。建带进深的窗洞、窗框、窗扇和墙垛。按窗台轮廓向室内伸出，再沿右墙转折，形成一块连续的 L 形板。加入四抽窄柜和右侧层板。凳子的编织坐面、腿和横撑分开，床被与披毯从左下角入镜，桌面留一台合盖电脑。拍摄时先看桌沿、窗台和帘边三个交点。
+**01 · Build the window before the desk.** Model the full depth of the opening, frame, sash, and wall piers. Extend the sill profile into the room and turn it along the right wall to form one continuous L-shaped slab. Add a narrow four-drawer unit and shelves on the right. Build the stool's woven seat, legs, and stretchers separately. Let the bedding and throw enter from the lower left and place a closed laptop on the desktop. In the first camera check, inspect the three intersections defined by the desk edge, sill, and curtain edge.
 
-**02 让窗座能坐**。把座板前后缘设在局部 Y=−0.532、0.043 m，两端支撑加后托条及下横档，留出座板下的空腔。窄窗台向后接至玻璃。双扇窗加中挺、玻璃压条和执手。坐面右端放绘本，窗外分层布置枝叶与围墙。阅读灯和顶扇只建外形，光从花园侧进来。
+**02 · Give the window seat usable depth.** Position the front and back edges at local Y=−0.532 and 0.043 m. Add end supports, a rear cleat, and a lower stretcher, leaving an open space beneath the seat. Extend a narrow sill back to the glass. Add a center mullion, glazing beads, and handles to the double-sash window. Place a picture book at the right end of the seat. Layer foliage and a garden wall outside. Model the silhouettes of the reading lamp and ceiling fan and bring daylight in from the garden.
 
-**03 从踏步开始定位柜端**。先画楼梯侧面折线，挤出主体，再分建踏面、踢面、平台与扶手。第 16 级顶标高为 2808 mm，楼梯上部需留挑空。楼梯旁的高柜由端面凹龛转至岛台侧柜门，顶梁和风口跨过两个视角。花器底部对齐石板顶，龛内不加灯带。
+**03 · Locate the cabinet end from the stair profile.** Draw the stepped side profile and extrude the stair body. Model the treads, risers, landing, and handrail separately. Step 16 reaches an elevation of 2808 mm. Leave an open volume above the upper flight. The tall cabinet turns from the recessed niche on the end to doors facing the island. The overhead beam and air vent span both views. Set the bottom of the vase flush with the top of the stone shelf. Leave the niche free of strip lighting.
 
-**04 从反向检查同一套家具**。岛台面在餐厨局部 X=−0.54 至 0.54 m、Y=−0.275 至 2.865 m。按圆角外轮廓和盆口内轮廓生成上下面及内外侧壁，盆体单建。工作面抽屉与坐席柜身分别定位，退进处做内衬。反拍时保持前一机位的物件、灯光和曝光，校准相机后再加器皿、编织吧凳和烟机滤网。
+**04 · Check the same furniture from the reverse angle.** In the kitchen's local coordinates, the island spans X=−0.54 to 0.54 m and Y=−0.275 to 2.865 m. Build the top, underside, and inner and outer sidewalls from the rounded perimeter and the sink cutout profile. Model the basin separately. Locate the work-side drawers and seating-side cabinet body independently. Line the recessed area. Keep the objects, lighting, and exposure from view 03. Match the reverse camera before adding tableware, woven stools, and the hood filter.
 
-## 3. 还原四台摄影机
+## 3. Reconstruct the four cameras
 
-V01 记录如下。透视相机采用垂直传感器适配，像门高 36 mm，光轴水平，水平移轴为零。坐标单位为米，方向为房间局部坐标中的光轴单位向量，表中略取整。用 `Vector(direction).to_track_quat('-Z', 'Y')` 设置局部旋转，避免把 04 的反拍方向弄反。
+V01 used perspective cameras with vertical sensor fit, a 36 mm sensor height, a level optical axis, and zero horizontal shift. Positions are in meters. Directions are rounded unit vectors along the optical axis in each room's local coordinates. Set the local rotation with `Vector(direction).to_track_quat('-Z', 'Y')`. Check the negative Y direction of the reverse angle in view 04.
 
-| 帧 | 局部机位 XYZ | 光轴 XYZ | 焦距 / 光圈 | 垂直移轴 | 对焦距离及目标 |
+| Frame | Local position XYZ | Optical axis XYZ | Lens / aperture | Vertical shift | Focus distance and target |
 | --- | --- | --- | --- | --- | --- |
-| 1 | (−0.669, −2.850, 1.300) | (0.1892, 0.9819, 0) | 35 mm / f7.1 | +0.012 | 3.849 m，桌前缘与右转角 |
-| 2 | (−0.626, −4.680, 1.250) | (0.1619, 0.9868, 0) | 35 mm / f8 | −0.007 | 4.264 m，窗座前沿 |
-| 3 | (−2.290, −5.400, 1.400) | (0.3464, 0.9381, 0) | 38 mm / f8 | −0.005 | 4.600 m，石搁板和花器 |
-| 4 | (−2.200, 5.150, 1.380) | (0.5240, −0.8517, 0) | 32 mm / f8 | −0.093 | 3.760 m，岛台长边 |
+| 1 | (−0.669, −2.850, 1.300) | (0.1892, 0.9819, 0) | 35 mm / f/7.1 | +0.012 | 3.849 m · desk front edge and right-hand corner |
+| 2 | (−0.626, −4.680, 1.250) | (0.1619, 0.9868, 0) | 35 mm / f/8 | −0.007 | 4.264 m · front edge of the window seat |
+| 3 | (−2.290, −5.400, 1.400) | (0.3464, 0.9381, 0) | 38 mm / f/8 | −0.005 | 4.600 m · stone shelf and vase |
+| 4 | (−2.200, 5.150, 1.380) | (0.5240, −0.8517, 0) | 32 mm / f/8 | −0.093 | 3.760 m · long edge of the island |
 
-在时间线第 1–4 帧各放一个标记，分别绑定相机。使用 bpy 时，创建标记后赋值 `marker.camera = camera`，逐一调用 `scene.frame_set(i)` 并读回 `scene.camera`。给每张静帧不同输出文件名，保存前回到第 1 帧。若从本项目另做连续动画，先在副本里解除这些切机标记，检查旧房间可见性关键帧。
+Place one timeline marker at each of frames 1–4 and bind the corresponding camera. In bpy, set `marker.camera = camera` after creating each marker. Call `scene.frame_set(i)` for every frame and read back `scene.camera`. Give each still a distinct output filename and return to frame 1 before saving. For a continuous animation, remove the camera bindings in a separate copy first and review any existing room visibility keyframes.
 
-## 4. 灰模如何保留材料层次
+## 4. Keep materials legible in a clay render
 
-灰阶在节点里设置。首版墙面、木作、洞石、金属、织物的线性灰值分别为 0.65、0.42、0.55、0.27、0.51，对应粗糙度 0.83、0.55、0.46、0.37、0.91。玻璃由透明与柔反射按菲涅耳混合。这样窗外层次、金属边和织物仍能辨认。若使用全局灰材覆盖，先检查窗玻璃是否挡光。
+Set grayscale values in the shader nodes. V01 used linear gray values of 0.65, 0.42, 0.55, 0.27, and 0.51 for walls, millwork, travertine, metal, and textiles respectively. Corresponding roughness values were 0.83, 0.55, 0.46, 0.37, and 0.91. For glass, use Fresnel to blend transparency with a soft reflection. This retains exterior depth, metal edges, and fabric detail. If you use a global gray material override, first check that the glazing still admits light.
 
-- 卧室首版以左侧窗及纱帘透光为主，窄窗弱补。客厅用画外花园斜入射面光 2.55 × 1.30 m、2260 W，室外另设 760 W 的大面光。
-- 餐厨共享侧窗 510 W、远端 75 W、入口花园 90 W、入口窄窗 145 W 四盏面光。可见壁灯不点亮。调一盏灯同时看 03、04，避免一张图改善，另一张图的龛内层次消失。
-- 本例小样用 30% 分辨率、14 采样。正式输出完整 1600 × 2000 RGB PNG，Cycles、最多 128 采样、自适应阈值 0.023、降噪、AgX Medium High Contrast、曝光 0 EV。复制灯功率只适用于大小、开口、玻璃与材质相近的场景。
+- **Bedroom and living room.** In the first bedroom version, most light entered through the left window and sheer curtain, with weak fill from the narrow window. The living room used a 2.55 × 1.30 m area light at 2260 W aimed obliquely from the garden side, outside the frame. A second large exterior area light supplied 760 W.
+- **Shared kitchen and dining set.** Four area lights served both cameras. The side window used 510 W, the far end 75 W, the entrance garden 90 W, and the narrow entrance window 145 W. The visible sconce remained off. Review both 03 and 04 after adjusting any light. An improvement in one view can flatten the shading inside the niche in the other.
+- **Output.** Previews used 30% resolution and 14 samples. Finals were 1600 × 2000 RGB PNGs rendered in Cycles with a maximum of 128 samples, an adaptive threshold of 0.023, denoising, AgX Medium High Contrast, and exposure at 0 EV. Transfer light powers only to scenes with comparable scale, openings, glass, and materials.
 
-## 5. 两轮改稿
+## 5. Two rounds of bedroom revisions
 
-先将照片与试渲的窄窗上口和窗台高度配准，再看桌角和踢脚。横照裁成竖图后，直接比较整幅左右边界会误导判断。
+Register the photograph and test render using the head and sill of the narrow window. Then inspect the desk corner and baseboard. Comparing the outer edges of the frame can be misleading when the original landscape photograph has been cropped to portrait.
 
-| 版本 | 改变判断的证据 | 工程修改 |
+| Revision | Evidence that changed the diagnosis | Model changes |
 | --- | --- | --- |
-| V01 → V02 | 桌区显宽、凹窗显浅、窗外近枝占据窄窗 | 桌板正面由 1566 缩至 1036 mm，嵌墙 28 mm，露出 1008 mm。桌下净宽由 1227 改为 749 mm。左侧大窗洞宽 1625 mm，至后窗玻璃深 1279 mm。右侧高柜改为封闭门面，窄窗外用约 28 m 外的街景 |
-| V02 → V03 | 桌宽已接近，帘边仍多出一个 93 mm 宽墙头。参考踢脚先斜向桌角，再水平延伸到凳后 | 合并成带窄窗洞的连续实体墙。斜段从局部平面点 (−460, 1640) 连至 (−200, 1225) mm，后接直墙。高约 44 mm、厚 7.5 mm 的踢脚沿转角斜接。窗头上方吊顶底面由 2789 抬至 3119 mm，帘轨、上柜及墙身联动 |
+| V01 → V02 | The desk area looked too wide, the window recess too shallow, and nearby branches filled the narrow window. | Shorten the front of the desktop from 1566 to 1036 mm. Embed 28 mm in the wall, leaving 1008 mm exposed. Reduce the clear width below from 1227 to 749 mm. Make the large left opening 1625 mm wide with a depth of 1279 mm to the rear glazing. Close the tall cabinet on the right with doors. Place a street backdrop about 28 m beyond the narrow window. |
+| V02 → V03 | The desk width was close, but a 93 mm wall projection remained beside the curtain. In the reference, the baseboard ran diagonally to the desk corner and then horizontally behind the stool. | Build one continuous solid wall with the narrow window cut into it. In local plan coordinates, run the angled segment from (−460, 1640) to (−200, 1225) mm and continue straight. Miter the baseboard at the turn, using a height of about 44 mm and thickness of 7.5 mm. Raise the underside of the dropped ceiling above the window head from 2789 to 3119 mm. Adjust the curtain track, upper cabinet, and wall to match. |
 
-V02 用桌前缘连同抽柜的投影宽度除以窄窗洞投影宽度，得到约 1.65，参考估读约 1.7。两者距镜头不同，不能用实体宽度相除代替。V03 依墙角重切一体板，板面高 753、底高 723、正面总长 1054、外露深度 538、窗台最深处 898 mm，墙角到窄抽侧板约 787 mm。坐凳向桌内收 160 mm。保留抽面前缘，沿新墙面只修柜体后端。
+In V02, the projected width of the desk front including the drawer unit divided by the projected width of the narrow opening was about 1.65. The reference estimate was 1.7. The two elements sit at different distances from the camera, so their physical width ratio would give a misleading result.
 
-**同步重校 01**。V02 机位 (−0.11, −3.45, 1.295) m，31 mm，垂直移轴 −0.015。V03 机位 (−0.20, −3.46, 1.33) m，方向 (0.01494, 0.99989, 0)，34.5 mm，f/7.1，垂直移轴 −0.013，对焦距离 4.155 m。重做纱帘透光，窗后主光改为 2.60 × 2.75 m、1950 W，侧光 520 W，窄窗次光 45 W。旧卧室作为其他机位的远处反弹背景按帧切换，避免与第 1 帧的新版几何同时出现。
+In V03, recut the single slab to follow the wall corner. Its top was at 753 mm, underside at 723 mm, overall front length 1054 mm, exposed depth 538 mm, and maximum sill depth 898 mm. Clearance from the wall corner to the side of the narrow drawer unit was approximately 787 mm. Move the stool 160 mm farther under the desk. Preserve the front line of the drawers and trim only the back of the cabinet to fit the new wall.
 
-## 6. 复开后怎样证明改对了
+**Rematch camera 01.** V02 used position (−0.11, −3.45, 1.295) m, a 31 mm lens, and vertical shift −0.015. V03 used position (−0.20, −3.46, 1.33) m, direction (0.01494, 0.99989, 0), a 34.5 mm lens at f/7.1, vertical shift −0.013, and focus distance 4.155 m. Revise light transmission through the sheer. Set the key light behind the window to 2.60 × 2.75 m at 1950 W, with 520 W of side light and 45 W of secondary light at the narrow window. The old bedroom served as distant bounce geometry for the other cameras. Key its visibility by frame so it never appears alongside the revised geometry at frame 1.
 
-| 检查 | 原项目结果与适用范围 |
+## 6. Verify the revisions after reopening
+
+| Check | Recorded result and scope |
 | --- | --- |
-| 机位落脚 | V01 四机位向下均命中地板，V03 卧室复查眼点离地 1.33 m。只验证相机所在点 |
-| 水槽 | 餐厨局部 Z=0.96 m 向下测，XY=(0.30, 1.035) 命中石面 Z=0.90，XY=(0.11, 1.035) 命中盆底 Z≈0.701。若两点同高先查盆口是否切穿 |
-| 坐席 | 离地 0.50 m、Y=2.20 m，从台边 X=−0.54 向 +X 测 0.36 m 命中内衬。悬挑下另取竖向射线，首个命中为地板 |
-| 卧室墙与光 | V03 带窗洞墙网格有 0 条非流形边。512 × 640 线性 EXR 上确认射线命中桌面和桌下墙，各取 5 × 5 中位数 0.933 与 0.209，局部亮度差约 2.16 EV。此数只反映这两处画面 |
-| 未改区域 | V02、V03 比对客厅 192 件、餐厨 555 件的层级、变换、原网格与求值结果、材质和相机灯光。复开两个版本，固定 CPU、24 采样、种子 0，关闭自适应与降噪，重渲第 2–4 帧 256 × 320 对照。三张小图各有 0 个差异像素。原尺寸旧图另查文件校验值，未覆盖 |
+| Floor beneath the camera | Downward rays from all four V01 camera positions hit the floor. In V03 the bedroom eye point was 1.33 m above the floor. This verifies only the sampled positions. |
+| Sink | Cast downward from kitchen-local Z=0.96 m. At XY=(0.30, 1.035), the ray hit stone at Z=0.90 m. At XY=(0.11, 1.035), it hit the basin bottom at Z≈0.701 m. If both elevations match, check that the sink cutout passes through the slab. |
+| Seating | At 0.50 m above the floor and Y=2.20 m, a ray from the edge at X=−0.54 m along +X hit the liner after 0.36 m. A second ray cast vertically down beneath the overhang hit the floor first. |
+| Bedroom wall and light | The V03 wall mesh containing the window had zero nonmanifold edges. On a 512 × 640 linear EXR, rays identified the desktop and the wall below it. Median luminances from two 5 × 5 patches were 0.933 and 0.209, a local difference of about 2.16 EV. This result applies only to those two patches. |
+| Unchanged areas | Compare V02 and V03 hierarchies, transforms, source meshes, evaluated geometry, materials, cameras, and lights across 192 living room objects and 555 kitchen and dining objects. Reopen both versions and render frames 2–4 at 256 × 320 on the CPU with 24 samples, seed 0, adaptive sampling off, and denoising off. Each of the three image pairs had zero differing pixels. Separate checksum comparisons confirmed that the earlier full-size images were intact. |
 
-以上只验证记录范围内的几何、画面与文件。没有全屋测绘数据，不能从三个分开的布景推导真实户型。改成连续穿门漫游前需补齐连接关系。下面的提示词用于重新搭建相同类型的项目，复现构图仍需对应参考图。
+The checks cover only the documented geometry, images, and files. With no measured survey of the home, these three independent sets cannot establish the actual floor plan. Verify room connections before planning a continuous walkthrough. The briefs below apply to similar projects. Reproducing the original compositions requires the corresponding reference images.
 
-## 7. 可直接使用的三轮提示词
+## 7. Three production briefs
 
-**首次建模**
+**Initial model**
 
-> 根据四张图建立一份可继续修改的 Blender 住宅灰模。第 1 帧卧室窄窗书桌，第 2 帧双人窗座，第 3 帧楼梯端龛，第 4 帧岛台反拍。先从照片识别共享物件，让后两机位使用同一条柜体、岛台、龙头和窗光。三个布景按各自的局部坐标组织，未证实的房间连接保持独立。把窗台与转角桌建成一整板，端龛要有凹深和承托，切透水槽，坐席侧留膝位。保留木、石、金属、布料的灰阶区别和透明窗。先试渲检查四机位，再交可复开工程、四张 1600 × 2000 无字 PNG、机位与推定尺寸表。
+> Build one editable Blender residential model for clay renders from the four photographs. Use frame 1 for the desk at the narrow bedroom window, frame 2 for the two-person window seat, frame 3 for the stair-side niche, and frame 4 for the reverse view of the island. Identify shared objects first. Use the same cabinet run, island, faucet, and window light for the last two cameras. Give each of the three sets its own local coordinates. Keep unverified room connections separate. Build the sill and corner desk as a single slab. Give the end niche real depth and support, cut the sink through the countertop, and leave knee clearance under the seating overhang. Retain distinct gray values for wood, stone, metal, and fabric and keep the glazing transparent. Test all four cameras, then deliver a project verified after reopening, four clean 1600 × 2000 PNGs without text, and a schedule of camera settings and inferred dimensions.
 
-**第一次修正**
+**First revision**
 
-> 从已保存的首版另存，只改卧室。以窄窗配准参考，缩短桌区并加深左凹窗，补齐折回帘轨、高柜门和窗外远景。桌前缘与窄窗洞在图上的宽比接近 1.7，另报实际桌下净宽。固定其余三机位和灯光，给出修改前后同尺度局部图。
+> Save a copy of the first version and revise only the bedroom. Align the reference at the narrow window. Shorten the desk area, deepen the left window recess, and complete the curtain track return, tall cabinet doors, and distant exterior view. Aim for a projected desk-front to narrow-window width ratio of about 1.7. Report the actual clear width under the desk separately. Keep the other three cameras and their lighting fixed. Provide matched detail crops at the same scale before and after the revision.
 
-**第二次修正**
+**Second revision**
 
-> 从上一版继续，沿厚帘旁的踢脚核对墙线。取消独立墙头，让斜墙转到书桌下方，在同一实体上开窗。重切桌板贴合墙角，保持桌面高 753 mm、板厚 30 mm，处理暗托与抽屉后端。按窄窗上口检查吊顶余量，同时调整窗帘、柜顶和采光。复开检查折角、桌底和窗洞，再以固定设置重渲另三机位的小图，报告发生变化的范围。
+> Continue from the previous version. Trace the baseboard beside the heavy drape to verify the wall line. Remove the separate projection and turn the angled wall under the desk. Cut the window into the same solid wall. Recut the desktop at the corner, keeping the top at 753 mm and the slab 30 mm thick. Resolve the concealed support and the back of the drawer unit. Check the ceiling clearance above the narrow window and coordinate the curtains, cabinet top, and daylight. Reopen the project to check the corner, desk underside, and window opening. Render low-resolution comparisons from the other three cameras with fixed settings and report the extent of the changes.

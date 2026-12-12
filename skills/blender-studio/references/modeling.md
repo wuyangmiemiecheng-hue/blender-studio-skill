@@ -1,36 +1,38 @@
-# 从参考图到可编辑空间
+# Reconstruct an editable interior from references
 
-有标注尺寸的柜体、板件、矩形门窗洞和墙槽，可以直接用[参数化组件](joinery.md)搭建。已知三维点与画面像素对应关系时，用[相机反求和轮廓对照](alignment.md)检验机位。
+Use the [parametric millwork components](joinery.md) for dimensioned cabinets, panels, rectangular door and window openings, and wall channels. If you can pair 3D landmarks with image pixels, use [camera matching and edge comparison](alignment.md) to check the view.
 
-需要从头搭建时顺读。已有工程改稿先看第 5 节，再回到对应步骤。完整节点、可运行的 L 形槽示例和分支改稿记录见[建模案例](modeling-cases.md)。
+For a new build, work through the sections in order. For a revision, start with section 5 and return to the relevant steps. The [modeling case studies](modeling-cases.md) include construction details, a runnable L-shaped channel example, and revision histories with alternate designs.
 
-## 1. 先确定什么能量，什么只能推
+## 1. Separate measurements from assumptions
 
-| 输入 | 先提取 | 最容易误判的地方 |
+| Source | Extract first | Common errors |
 | --- | --- | --- |
-| 尺寸草图、剖面 | 净尺寸、完成面、结构厚度、开口方向、基准标高 | 把槽内净宽当总外挑，把窗台标高当板底 |
-| PDF 平面、轴测、照片 | 页序与印刷页码、相邻墙面、开门方向、分缝数、同一物体的对应角点 | 用错房间、把镜像当第二间房、裁图改变主点 |
-| 单张照片或截图 | 竖向边、地平线、遮挡顺序、可辨识的尺寸锚点 | 依靠一张透视图唯一确定进深，拿画框当窗洞 |
-| 既有工程 | 单位、活动场景、对象共享、局部坐标、相机、帧、可见性与驱动 | 复制了场景但仍在改共享网格，或把某一帧家具位置当永久位置 |
+| Dimensioned sketches and sections | Clear dimensions, finished faces, structural thicknesses, opening direction, elevation datum | Reading clear channel width as overall projection, or sill elevation as the underside of the slab |
+| PDF floor plans, axonometric views, and photographs | File order and printed page numbers, adjacent walls, door swings, joint counts, corresponding corners on the same object | Selecting the wrong room, interpreting a reflection as a second room, or shifting the principal point by cropping |
+| A single photograph or screenshot | Vertical edges, horizon, occlusion order, recognizable dimensions | Inferring a unique depth from one perspective view or mistaking a picture frame for a window |
+| Existing Blender project | Units, active scene, shared objects, local coordinates, cameras, frames, visibility, drivers | Editing a shared mesh after copying a scene, or treating a furniture position keyed at one frame as permanent |
 
-1. 保存原始画幅，按页做索引，先看整页再读局部。矢量尺寸与嵌图分开核对。去掉拼图白边、标题和手机界面时记录裁切矩形。把图像修订和工程修订分别编号。
-2. 建一份尺寸表，至少含「对象、量测起止、数值与单位、依据、影响范围」。分开记录明确标注、由标注算出、按图估算、画外补建。相互冲突时先查版本、单位、净尺寸与毛尺寸。只有会改变布局或交付精度且无法判断的冲突才发问。
-3. 新建工程可约定米制、1 BU = 1 m、Z 向上、室内完成地面 Z=0，局部原点放固定墙角。既有工程先读 `scene.unit_settings` 并用已知尺寸复核。若米制比例为 `s` 米/BU，输入毫米时取 `mm / (1000*s)`。显示为毫米只影响读数。保留房间局部坐标到世界坐标的变换。
-4. 无尺寸时取一个假设锚点，如层高，留作可调参数。用独立线索交叉验证，如门高、重复板宽、座高。面对平面图可用已知长度除以该段像素数求比例，另选两个方向的距离校验缩放和扫描形变。不同深度的透视点不能套同一比例。
-5. 只有局部图时，明确可见区和镜中区。缺少跨房间连接依据，可建若干独立布景。用户要穿门连续走动时，先落实连接关系和走廊尺寸，再搭整栋。
+1. Preserve the original framing. Index the pages and review each full sheet before examining details. Check vector dimensions separately from embedded images. Record the crop rectangle when removing collage margins, titles, or phone UI. Number reference image revisions separately from project revisions.
+2. Make a dimension schedule with at least the object, measurement endpoints, value and units, source, and affected elements. Distinguish explicit dimensions, calculated values, image estimates, and geometry inferred beyond the frame. Resolve conflicts by checking revisions, units, and clear versus rough dimensions. Ask for clarification only when an unresolved discrepancy affects the layout or required accuracy.
+3. For new projects, a useful convention is metric units with 1 BU = 1 m, Z up, finished floor at Z=0, and a fixed wall corner as the local origin. For existing work, inspect `scene.unit_settings` and verify the scale against a known dimension. With a scale of `s` meters per Blender unit, convert millimeters using `mm / (1000*s)`. Displaying millimeters changes the readout only. Preserve the transform from room-local to world coordinates.
+4. Without dimensions, choose a provisional scale reference such as floor-to-floor height and keep it adjustable. Cross-check it against independent clues such as door height, repeated panel widths, and seat height. For a plan, divide a known length by its pixel span. Check distances in two additional directions for resizing or scan distortion. A perspective image has different pixel scales at different depths.
+5. For partial views, identify what the camera sees directly and what appears in reflections. Build independent sets if the evidence does not establish connections between rooms. For a continuous walk through doorways, confirm those connections and corridor dimensions before assembling the entire building.
 
-## 2. 用相机检查灰模
+## 2. Check the blockout through the camera
 
-先搭连续地面、外壳、真洞口、内墙转折和主家具包络。用中性材质试拍正面、斜侧、俯视。以墙脚、窗框、柱角和柜体分缝为准，最后才调抱枕、道具和光影。
+Build a continuous floor, the shell, actual openings, wall returns, and the bounding volumes of major furniture. Test front, oblique, and overhead views with neutral materials. Align wall bases, window frames, column corners, and cabinet reveals before adjusting pillows, props, or lighting.
 
-**匹配操作**
+### Match the camera
 
-1. 每张图标记跨左右、上下、前后多个平面的对应点。选点从墙体到活动家具分级赋权。至少留几个明确角点作独立检验。只有一面墙时，焦距和机距可能互相补偿，保留误差范围。
-2. 参考竖线平行时先让相机水平，定机高、方位、焦距和位置，再用 `shift_y` 还原取景。若参考有真实俯仰，保留相应消失点。固定 `sensor_fit`、传感器尺寸、像素比例和画幅，换横竖幅后重新核算。
-3. 可在外部 Python 用最小二乘拟合。水平相机以右、前、上单位向量分解世界点相对机位的向量，得到 `r, d, z`。只用 `d > 0` 的点。方形像素、左上原点时近似 `u = cx + f_px*r/d`，`v = cy - f_px*z/d`。固定尺度，优化位置、偏航、像素焦距与主点偏移。用稳健损失减弱模糊边缘的影响。最后回到 Blender 投影复核，避免把像素焦距直接当毫米填写。
-4. 比较同尺寸叠图和独立视角。全部锚点同向偏离先查裁切与移轴。前景对、远景错先查焦距与机距。单侧偏离回查墙角与进深。只有软装偏离才调摆位。记录可信点的典型误差、最差点和原因。
+1. Mark corresponding points across the width and height of each reference and on several depth planes. Give fixed walls more weight than movable furniture. Reserve several clear corners for independent checks. When only one wall is visible, focal length and camera distance can compensate for each other. Record the range of plausible solutions.
+2. If the verticals in the reference are parallel, start with a level camera. Set eye height, heading, focal length, and position, then recover the framing with `shift_y`. If the camera was actually pitched, preserve the corresponding vanishing point. Lock `sensor_fit`, sensor dimensions, pixel aspect ratio, and frame dimensions. Recalculate when switching between landscape and portrait.
+3. For a custom fit, use least squares in an external Python environment. With a level camera, resolve the vector from the camera to a world point along the right, forward, and up unit vectors to obtain `r, d, z`. Use only points with `d > 0`. With square pixels and a top-left origin, approximate the projection as `u = cx + f_px*r/d` and `v = cy - f_px*z/d`. Lock scale and optimize position, yaw, focal length in pixels, and principal-point offset. A robust loss reduces the influence of indistinct edges. Reproject in Blender and convert the focal length to millimeters before entering it in the camera settings.
+4. Compare same-size overlays and check an independent view. If all landmarks drift in one direction, check crop and lens shift. If the foreground aligns and the background drifts, revisit focal length and camera distance. For errors confined to one side, check wall corners and depth. Adjust furniture placement only when the discrepancy is confined to furnishings. Record the typical error for reliable points, the worst point, and its likely cause.
 
-**从截图反推局部移动**。以下函数在 Blender 内运行，输入世界坐标点、已设置的当前场景和稳定机位，返回完整画幅左上原点的连续坐标。适用于常规透视或正交镜头，未考虑后期畸变及渲染边界裁切。
+### Estimate a local move from a screenshot
+
+Run this function in Blender with a world-space point, the configured scene, and a fixed camera. It returns continuous pixel coordinates in the full frame, measured from the top left. It supports standard perspective and orthographic cameras. It does not account for postproduction lens distortion or a cropped render region.
 
 ```python
 from bpy_extras.object_utils import world_to_camera_view
@@ -45,39 +47,43 @@ def pixel(scene, camera, point):
             (1 - p.y) * int(render.resolution_y * scale))
 ```
 
-将截图横坐标换成工程横坐标 `(x标记 - x裁切左边) / 裁切宽度 × 输出宽度`。设目标物可见轮廓的投影中心为 `u0`，将采样点沿墙切线试移 `h` 后为 `u1`。估算位移 `h × (u目标 - u0) / (u1 - u0)`。当差值接近零，换移动方向或核对相机。位移较大时重新取样迭代。投影进框仍可能被挡，用实际渲染或从镜头发射射线确认首个命中。正交镜头要从各像素对应的平行射线起点发射。
+Convert the marked screenshot position to an output coordinate with `(x_mark - x_crop_left) / crop_width × output_width`. Let `u0` be the projected center of the subject's visible silhouette. Move the sample point a trial distance `h` along the wall and call the new projection `u1`. Estimate the required displacement as `h × (u_target - u0) / (u1 - u0)`. If the denominator is near zero, try another direction or check the camera. For larger moves, resample and iterate.
 
-## 3. 按装配关系细化
+A projected point inside the frame can still be occluded. Verify the first surface hit with a render or a ray from the camera. For orthographic views, start each parallel ray at the position corresponding to its pixel.
 
-| 层次 | 建模手法 | 验收动作 |
+## 3. Detail the assemblies
+
+| Assembly | Modeling approach | Verification |
 | --- | --- | --- |
-| 外壳、窗、楼梯 | 墙体按转折挤出，开窗洞后补洞口回边、压条、内衬、窗框与玻璃。楼板留楼梯井 | 从侧面和门外检查厚度，沿踢脚追踪墙线，逐级向下发射射线确认落脚面 |
-| 木作和石材 | 先做截面，给板件厚度，再定门缝、踢脚、收边、暗托及灯槽。L/T 形连续板用同一轮廓挤出 | 剖开交接处确认顶底标高、接触面积和接缝。水槽切透台面，再建有深度的盆体 |
-| 柜门、抽屉 | 每扇门以铰边为旋转轴，门面、把手、包边归同一父级，内衬与层板留在柜身。抽屉沿局部深度轴平移 | 看闭合、半开、全开，检查扫过的空间，核对反向门扇的旋向 |
-| 沙发、织物 | 用圆角截面放样出座包和靠背，分开坐垫、滚边和支脚。由结构支撑决定压痕与下垂，织物细节随画面尺度选几何或纹理 | 在贴地和逆光视角找漂浮、穿插、硬折与重复褶皱。移动根对象时缝线、脚与靠垫一起走 |
-| 窗外、镜中 | 先用低模墙、树、天空建立远中近层次。补足镜面反射范围，检查灯具轮廓 | 从第二机位看视差和反射，切换灯与玻璃可见性定位亮斑。恢复正式设置再复拍 |
+| Shell, windows, stairs | Extrude the wall profile through each change of direction. Cut the openings and add returns, glazing beads, liners, frames, and glass. Leave the stairwell open in the floor slab. | Check thickness from the side and outside the doorway. Trace the wall line along the baseboard. Cast a ray down at each step to confirm a walking surface. |
+| Millwork and stone | Establish sections and panel thicknesses before setting door reveals, toe kicks, trim, concealed supports, and light coves. Extrude continuous L- and T-shaped slabs from a single outline. | Cut sections through joints to check top and bottom elevations, contact area, and seams. Cut through the countertop before adding a sink basin with real depth. |
+| Cabinet doors and drawers | Pivot each door at its hinge edge. Parent the front, pull, and trim to the same object. Keep liners and shelves with the cabinet body. Move drawers along the local depth axis. | Inspect the closed, half-open, and fully open positions. Check the swept volume and confirm that opposite-handed doors swing correctly. |
+| Sofas and textiles | Loft rounded sections for seats and backs. Separate cushions, piping, and feet. Relate compression and sag to the supporting structure. Choose geometry or texture for fabric detail based on its size in the image. | Check low and backlit views for floating parts, intersections, hard creases, and repeated folds. Verify that moving the root carries seams, feet, and cushions together. |
+| Exterior views and reflections | Use low-detail walls, trees, and sky to establish foreground, middle distance, and background. Extend the model to cover the mirror's field of view. Check the outlines of fixtures. | Check parallax and reflections from a second camera. Toggle light and glass visibility to isolate bright spots. Restore final settings before rendering again. |
 
-**可维护性**。按房间与系统分集合，家具用独立根对象，部件用语义名。把板厚、分格数、净缝和标高提成参数，用同一基准计算相邻端点。新网格直接按目标尺寸构造，倒角宽度按真实单位设置，避免非均匀缩放使倒角失真。对已有骨骼、驱动或共享网格，先评估影响再处理缩放。重复五金可链接网格，单侧改型前检查 `obj.data.users`。若对象本身跨场景共享，先分离对象并重建局部引用，再按需复制数据和材质。
+**Keep revisions manageable.** Organize collections by room and system. Give furniture an independent root object and name each part by function. Parameterize panel thickness, bay count, clear gaps, and elevations. Calculate adjacent endpoints from the same datum. Build new meshes to their target dimensions and set bevel widths in real units. Nonuniform scaling can distort bevels.
 
-## 4. 从白模转材质或保留两版
+Before applying scale, assess the impact on existing rigs, drivers, and shared meshes. Repeated hardware can use linked meshes. Check `obj.data.users` before changing one side. If scenes share the object itself, make the object independent and restore local references first. Duplicate its data and materials as needed.
 
-- 白模检查体块、阴缝和接触阴影。可用独立视图层的 `material_override`，保留源材质。若需透窗、镜面和发光，先验证覆盖效果。统一覆盖会把玻璃也变灰，可改用独立副本只替换不透明表面，或另设分层方案。记录恢复方法。
-- 木皮先定板件局部纹向和实际重复长度。分别看端面、长边、转角和相邻门扇。石材大纹与表面微粗糙分开调。不要把照片中的灯影烘进基础色后再重复照明。纹理先做小样，最终在主机位和近景检查比例。
-- 先布主要采光口与能承接反弹的墙，再做局部照明。固定曝光与显示变换，用同一机位开关单盏灯查亮带。若需定量，对线性 EXR 上同一材料的两个区域核对首命中、法线和遮挡，取亮度中位数 `A, B > 0`，用 `log2(A/B)` 报局部反差。标明取样位置，不能由此断言全屋照度。
+## 4. Develop finishes and retain the clay render
 
-## 5. 局部改稿与复开
+- **Clay render.** Check massing, shadow gaps, and contact shadows. Use `material_override` on a separate view layer to preserve the source materials. Test windows, mirrors, and emissive surfaces first. A global override can make glass opaque gray. If necessary, replace only opaque surfaces in a separate copy or use dedicated layers. Document how to restore the finishes.
+- **Materials.** Establish the veneer grain direction in panel-local space and set the real-world repeat length. Check end grain, long edges, corners, and adjacent doors separately. Tune large stone veining independently of surface microroughness. Keep photographed lighting and shadows out of the base color to avoid lighting them twice. Test textures at preview size, then check scale at the hero camera and in close-up.
+- **Lighting.** Establish the main daylight openings and surfaces that return bounced light before adding local fixtures. Lock exposure and the view transform. Toggle one light at a time from the same camera to trace bright bands. For a quantitative comparison, select two regions of the same material in a linear EXR. Verify first hits, normals, and occlusion. Take median luminances `A, B > 0` and report local contrast as `log2(A/B)` stops. Record the sample locations. Two image regions cannot establish room-wide illuminance.
 
-1. 找到用户圈图对应的版本和机位。缩略图对不上时按同画幅重渲候选版本，比对固定边角、遮挡和光带。记录源文件、场景、帧与目标对象，另存新版本。
-2. 区分允许变更和必须保持。共享对象的父级、修改器、驱动、材质、灯和场景可见性都可能连带变化。固定机位复拍前后图，必要时增加独立正面或剖面检查镜头。
-3. 用 `scene.frame_set(frame)` 求值，在对应场景和视图层取依赖图。对修改器后的物体用 `evaluated_get`、`to_mesh()`、`matrix_world @ vertex.co` 测量，用完 `to_mesh_clear()`。包围盒只筛选候选，近接触位置用多层截面、双向射线、三角面和内部点检查。分别记录设计嵌入、面接触与非预期重叠。
-4. 封闭实体检查空面、边流形、法线与有符号体积。布帘、薄片等开放曲面按其用途核对。复开后检查活动相机、单位、材质链接、外链与输出比例。未改机位可固定引擎、设备、版本、采样与随机种子做小图对照。不同设备有数值差异时同时看几何和画面，避免承诺逐像素一致。
+## 5. Revise a detail and reopen the project
 
-## 可直接发送的任务
+1. Identify the revision and camera shown in the user's markup. If thumbnails are inconclusive, render candidate versions at the same aspect ratio and compare fixed corners, occlusions, and light bands. Record the source file, scene, frame, and target objects. Save a new version.
+2. Separate permitted changes from elements that must remain fixed. Shared parents, modifiers, drivers, materials, lights, and scene visibility can propagate changes. Render before and after from a locked camera. Add a dedicated front or section view when useful.
+3. Evaluate the frame with `scene.frame_set(frame)` and obtain the dependency graph for the relevant scene and view layer. For modified objects, measure evaluated geometry using `evaluated_get`, `to_mesh()`, and `matrix_world @ vertex.co`. Release it with `to_mesh_clear()`. Use bounding boxes for initial screening only. At close interfaces, check multiple sections, bidirectional rays, triangle intersections, and interior points. Record designed embedment, face contact, and unintended overlaps separately.
+4. For closed solids, check for degenerate faces, nonmanifold edges, incorrect normals, and signed volume. Evaluate open surfaces such as curtains or thin sheets according to their intended use. Reopen the file and check the active camera, units, material links, external dependencies, and output scale. For unchanged views, lock the engine, device, version, samples, and random seed for a low-resolution comparison. Where devices produce numerical differences, review geometry and imagery together. Pixel identity across devices is not guaranteed.
 
-**按图建模**
+## Example briefs
 
-> 结合附件 PDF 的平面、轴测和两张实景图，复刻同一个可编辑起居室。先列页码、相互对应的固定边和估算尺寸。用平面控制位置，用两张实景校准相机与木作细节。没有实测时用净高 2.80 m 作临时标尺，保留统一修改入口。建立有厚度的墙体、转角、镜背、灯槽、柜门、踢脚、独立家具与反射区。先用中性材质对齐两机位，再做主材和光。交付可复开的工程、同构图对照、剖切轴测及未证实项。若照片家具摆位冲突，说明如何保存各自摆位。
+**Reconstruct from drawings and photographs**
 
-**只改局部**
+> Build one editable living room from the attached PDF plan, axonometric view, and two site photographs. First list the page numbers, corresponding fixed edges, and inferred dimensions. Use the plan for layout and both photographs for camera matching and millwork details. If measurements are unavailable, use a provisional clear height of 2.80 m with a single scale control. Model walls with thickness, corners, mirror backing, light coves, cabinet doors, baseboards, freestanding furniture, and geometry visible in reflections. Match both views with neutral materials before developing finishes and lighting. Deliver a project verified after reopening, matched-view comparisons, a cutaway axonometric view, and a list of unresolved assumptions. If the photographs show different furniture layouts, explain how you preserved each one.
 
-> 以我标注的版本和斜机位为准，保持相机、光、曝光、家具和其他房间。只把右侧墙脚的内缘向上延伸到顶楣，后缘齐木饰面，消除坐板高度的台阶。复开后在地台、坐板上下和顶楣下分别测量，输出同机位前后对照与正面检查图。列出确实变化的对象、未动范围及净距。若改动会穿过已有座板，先报告冲突。
+**Revise only the marked detail**
+
+> Use the revision and oblique view in my markup. Preserve the camera, lighting, exposure, furniture, and other rooms. Extend only the inside edge of the right wall base up to the header. Align the back edge with the wood paneling and eliminate the ledge at seat height. Reopen the file and measure at the platform, above and below the seat, and under the header. Deliver a same-camera comparison and a front inspection view. List the objects that changed, the areas left untouched, and the clearances. Flag any conflict with the existing seat before making the change.

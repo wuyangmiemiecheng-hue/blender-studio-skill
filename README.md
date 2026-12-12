@@ -1,204 +1,214 @@
-# Blender Studio · 建筑空间复刻与摄影机运镜
+# Blender Studio
 
-**从一张有尺寸的剖面图，到一条能在 Blender 里继续修改的镜头。** Blender Studio 是给 Codex 等智能体使用的建筑可视化技能。它把空间建模、机位校准、摄影机动画和交付检查放在同一套工作流程中，保留模型、材质、相机与测量依据。
+**Architectural visualization and camera animation for Codex and other AI agents.** Reconstruct interiors from drawings and photographs, match a camera to a reference image, and animate a walkthrough in Blender. The scene stays editable, with separate geometry, materials, cameras, and keyframes. Dimension schedules distinguish measured values from estimates.
 
-[安装与试跑](#start)　·　[木作剖面](#millwork)　·　[相机校准](#match)　·　[自定义运镜](#path)　·　[改稿对比](#revision)　·　[客厅长弧](#arc)　·　[住宅四机位](#home)
+[Quick start](#start) · [Millwork](#millwork) · [Camera matching](#match) · [Camera paths](#path) · [Motion review](#revision) · [Living room arc](#arc) · [Residential interiors](#home)
 
-![午后壁龛，窗光照亮木饰面与前景圆桌](examples/studio.jpg)
+![Afternoon light falls across the wood paneling, built-in bench, and round table in the alcove.](examples/studio.jpg)
 
-**午后壁龛**　[观看 13 秒演示](examples/studio-arc.mp4?raw=true)　·　[对照同机位白模](examples/clay.jpg)　·　[从空场景生成工程](skills/blender-studio/references/demo.md)
+**Afternoon Alcove** · [Watch the 13-second shot](examples/studio-arc.mp4?raw=true) · [Compare the clay render](examples/clay.jpg) · [Build the scene from scratch](skills/blender-studio/references/demo.md)
 
-留意画面底部的圆桌。镜头向右走、视线向左转时，圆桌从右侧移到左侧，远处的画框仍留在壁龛中央。房间、家具、纸灯、程序木纹和灯光都由脚本在本地生成。下文用这个房间试拍另一条 8 秒镜头，再用同一套几何反求摄影机。
+Watch the round table at the bottom of the frame. As the camera tracks right and pans left, the table crosses the foreground from right to left. The framed print stays centered in the alcove. That difference in apparent motion is parallax.
 
-## 拿到不同资料，先做哪一步
+A local Blender script builds the room and furniture, generates the wood grain, and sets up the paper lantern and lighting. The same scene serves as a test for camera matching and the setting for a second shot lasting eight seconds.
 
-| 你手上有 | 第一次值得看的结果 | 后续交付 |
+## Choose a workflow
+
+| Starting point | First review | Deliverables |
 |---|---|---|
-| 标注图、平面、PDF | 一份区分实测和推定的尺寸表，同机位灰模 | [分层空间与木作](skills/blender-studio/references/modeling.md)、轴测、局部节点 |
-| 参考照片和已有模型 | 对应点误差、参考图和试渲轮廓 | [可编辑匹配相机](skills/blender-studio/references/alignment.md)、叠图和偏差报告 |
-| 一个已保存的 .blend | 起点、经过点、落幅三帧和速度曲线 | [相机与目标动画](skills/blender-studio/references/camera-path.md)、工程副本和逐帧数据 |
-| 需要复核的运镜或 MP4 | 中途停顿、跳变、遮挡或异常亮帧的位置 | [工程与视频报告](skills/blender-studio/references/quality.md)、问题帧复查清单 |
-| 想自己在房子里走 | 从指定房间的平视高度进入视口 | [原生行走工程或离线全景导览](skills/blender-studio/references/delivery.md#tour) |
+| Dimensioned drawings, plans, or PDFs | Measured and estimated dimensions, plus a clay render from the reference viewpoint | [Editable architecture and millwork](skills/blender-studio/references/modeling.md), axonometric views, and detail drawings |
+| Reference photo and 3D model | Reprojection errors and an edge overlay | [Matched Blender camera](skills/blender-studio/references/alignment.md), image overlays, and an error report |
+| Saved `.blend` file | Opening, intermediate, and final compositions with a speed plot | [Animated camera and tracking target](skills/blender-studio/references/camera-path.md), a project copy, and per-frame measurements |
+| Camera animation or MP4 for review | Frames with unplanned holds, jumps, occlusions, or flashes | [Scene and video reports](skills/blender-studio/references/quality.md) with a list of frames to inspect |
+| Interactive walkthrough | An eye-level view from the requested room | [A scene set up for Blender Walk Navigation or an offline panorama tour](skills/blender-studio/references/delivery.md#tour) |
 
-脚本适合重复计算和检查。照片里看不到的背面、相互矛盾的图纸和光照选择仍需要结合项目判断。遇到单张照片，先找可测量的尺度和透视线索。没有可靠依据的尺寸在交付时单列。
+A single photograph can establish perspective, but it rarely gives you reliable dimensions at every depth. Start with a feature of known size and trace the perspective lines. Document inferred dimensions separately, flag discrepancies between drawings, and explain any assumptions about hidden surfaces or lighting.
 
 <a id="millwork"></a>
-## 01　窗下柜怎样对齐窗台
+## 01 · Aligning built-in cabinetry with a window sill
 
-> 整墙 3.6 米，窗洞净宽 2.4 米。左右做开放格，窗下四扇门等宽，每条缝 3 毫米。上面那条长槽要朝上开口，墙面就是内壁。
+> Fit a 2.4 m clear window opening into a 3.6 m wall. Add open shelving on both sides and four equal cabinet doors below the window, with 3 mm reveals throughout. Above the window, run a continuous light cove that opens upward. Use the wall as its inner face.
 
-![窗墙立面与 A 处放大剖面，标注 2400 毫米洞宽、100 毫米槽净宽及 120 毫米总外挑](examples/window-detail.svg)
+![Window wall elevation and enlarged section A showing a 2400 mm opening, a 100 mm clear channel, and a 120 mm overall projection.](examples/window-detail.svg)
 
-先读右边的剖面。槽内需要 **100 × 80 mm** 的净空，外沿和底板各厚 20 mm，因此总外挑为 120 mm，总高为 100 mm。底板伸到外沿下方，外沿从底板顶面起算。两块板单独建模，侧视可以直接看出开口朝向。
+**Section A** shows how the cove fits together. It needs **100 mm of clear width and 80 mm of clear height**. The 20 mm outer lip and 20 mm base bring the overall projection to 120 mm and the height to 100 mm. The base extends under the lip, which sits on top of it. Modeling the two pieces separately makes the opening direction easy to verify in section.
 
-回到左边的立面。柜高 860 mm，加 40 mm 台板，刚好与 900 mm 的窗台齐平。四扇门之间有三道缝，两端还各有一道，每扇门宽 **(2400 − 5 × 3) ÷ 4 = 596.25 mm**。柜内要扣除五块 18 mm 竖板，所以单格净宽为 577.5 mm。
+**The elevation** places a 40 mm countertop on an 860 mm cabinet, flush with the sill at 900 mm. Four doors need five reveals, three between doors and one at each end. Each door is **(2400 − 5 × 3) ÷ 4 = 596.25 mm** wide. Inside the cabinet, five 18 mm vertical panels leave a clear width of 577.5 mm per bay.
 
 <details>
-<summary><strong>展开看 Blender 轴测实渲和改成三扇门的方法</strong></summary>
+<summary><strong>View the axonometric render and switch to three doors</strong></summary>
 
-![墙、侧书格、窗下四门柜、石材台板和上开口灯槽的独立轴测](examples/joinery.png)
+![Axonometric render of the wall, flanking bookcases, four-door cabinet, stone countertop, and upward-facing light cove.](examples/joinery.png)
 
-本例用六组组件生成 51 个独立网格。将 [尺寸配置](skills/blender-studio/assets/window-seat.json) 中 Base 的 `bays` 改为 3，重建后每扇门宽 796 mm，窗洞和台面不动。每个面板都能单选，名义尺寸另存到 `parts.json`。清单用于方案核对，生产下料还要考虑封边、五金和加工余量。
+Six assemblies produce 51 individually editable meshes. In the [dimension file](skills/blender-studio/assets/window-seat.json), set `bays` to `3` on the `Base` component and rebuild. Each door is now 796 mm wide. The window opening and countertop stay in place.
+
+The script records nominal dimensions in `parts.json`. Use the schedule for design review. A fabrication cut list also needs to account for edge banding, hardware, and machining allowances.
 
 </details>
 
-[运行参数化木作](skills/blender-studio/references/joinery.md)　·　[墙洞、柜体、台板和 L 形槽源码](skills/blender-studio/scripts/joinery.py)　·　[八组建模改稿案例](skills/blender-studio/references/modeling-cases.md)
+[Build the millwork](skills/blender-studio/references/joinery.md) · [Inspect the geometry script](skills/blender-studio/scripts/joinery.py) · [Explore eight modeling case studies](skills/blender-studio/references/modeling-cases.md)
 
 <a id="match"></a>
-## 02　焦距未知，怎样判断机位是否对上
+## 02 · Matching a camera with an unknown focal length
 
-> 我有一张壁龛的正面参考。拱顶、画框和长凳要对齐，近处书角也得落在原来的位置。先别动家具，看看只改摄影机能做到哪一步。
+> Match the front view of the alcove. Line up the arch, picture frame, and bench, then check the corner of the book in the foreground. Keep the furniture fixed and adjust only the camera.
 
-我们把默认演示第 157 帧的相机参数藏起来，将 15 个已知三维点的投影取整到像素。用其中 12 个点解算机位，留下画中太阳、踢脚线和前景书角三个点检验结果。这样即便远处墙面看起来吻合，也能用近处的书角发现透视偏差。
+For this blind test, we withheld the camera settings from frame 157 of the original shot. We projected 15 known 3D landmarks onto the image and rounded their coordinates to the nearest pixel. We used 12 to solve for camera position, orientation, and focal length. The remaining three served as independent checks.
 
-![校准报告，绿色为十二个拟合点，橙色为三个独立检验点，右侧为重投影误差](examples/calibration.svg)
+The sun in the print, the baseboard, and the corner of the book sit at different depths. The book can reveal a perspective error even when the back wall appears to line up.
 
-| 参考帧对照原镜头起点 | 参考帧对照反求机位重渲 |
+![Reprojection errors for 12 landmarks used in the camera solve, shown in green, and three held-out landmarks, shown in orange.](examples/calibration.svg)
+
+| Original opening frame vs. reference | Matched camera vs. reference |
 |---|---|
-| ![青色和橙色边缘错位](examples/edges-before.png) | ![匹配后大部分轮廓重合](examples/edges-matched.png) |
-| 参考边缘匹配率 **25.36%** | 参考边缘匹配率 **99.06%** |
+| ![Cyan reference edges and orange render edges are visibly offset.](examples/edges-before.png) | ![Most edges overlap in white after camera matching.](examples/edges-matched.png) |
+| Reference edge coverage **25.36%** | Reference edge coverage **99.06%** |
 
-图中青色来自参考帧，橙色来自试渲，重合处显示为白色。匹配率统计参考轮廓中能在 2 像素内找到试渲边缘的比例。反向再算一次，校准后为 **97.79%**，用来检查画面是否多出轮廓。
+Cyan traces the reference, orange traces the render, and white marks overlap. **Edge coverage** is the percentage of reference edge pixels within 2 pixels of a rendered edge. Reversing the comparison helps identify extra edges in the render. After matching, that reverse coverage was **97.79%**.
 
-本次从 768 × 432 的画幅求得 **23.835 mm**，原镜头为 24 mm。三个独立点的最大偏差为 0.754 像素。这组数据来自同一模型的合成测试。实拍项目还要处理镜头畸变、裁切、移轴和几何误差。
+At 768 × 432 pixels, the solver recovered a focal length of **23.835 mm** for a 24 mm lens. The largest error across the three held-out landmarks was **0.754 px**. This synthetic test used the same geometry for both views. Photographs introduce additional sources of error, including lens distortion, cropping, lens shift, and differences between the model and the built space.
 
-[复现相机盲测](skills/blender-studio/references/alignment.md)　·　[查看 15 组坐标](skills/blender-studio/assets/calibration.json)　·　[生成叠图、边缘图和差异热图](skills/blender-studio/scripts/compare_views.py)
+[Reproduce the camera solve](skills/blender-studio/references/alignment.md) · [Inspect the 15 landmarks](skills/blender-studio/assets/calibration.json) · [Generate overlays, edge maps, and difference heatmaps](skills/blender-studio/scripts/compare_views.py)
 
 <a id="path"></a>
-## 03　把三张构图连成一条 8 秒镜头
+## 03 · Connecting three compositions in one eight-second shot
 
-> 从花瓶一侧开场，走到壁龛正中时画纸居中，继续向右看见书架。中间只经过一次，最后留一点时间看清空间。
+> Open on the vase. As the camera passes the center of the alcove, center the print in the frame. Keep moving right to reveal the bookcase, then hold the final composition long enough to take in the room.
 
-| F1　起步 | F85　经过 | F175　落幅 |
+| F1 · Opening | F85 · Passing the alcove | F175 · Final composition |
 |---|---|---|
-| ![起点花瓶在左侧](examples/take-0001.jpg) | ![画纸经过中央](examples/take-0085.jpg) | ![终点书架与侧墙](examples/take-0175.jpg) |
+| ![The vase frames the left side of the shot.](examples/take-0001.jpg) | ![The print is centered as the camera passes the alcove.](examples/take-0085.jpg) | ![The final view reveals the bookcase and side wall.](examples/take-0175.jpg) |
 
-这条镜头沿用上面的房间，新建一台摄影机和一个独立的注视目标。每个机位只需给出帧号、眼位 `eye` 和目标 `look_at`。调整视线可以只改目标，调整移动路径可以只改摄影机。两组关键帧都保留在 Blender 里。
+The second shot adds a camera and a separate tracking target to a copy of *Afternoon Alcove*. Each waypoint specifies a frame number, a camera position (`eye`), and a target position (`look_at`). Edit the target to change the framing or move the camera to change the path. Both sets of keyframes remain editable in Blender.
 
-![八秒运镜，左图显示俯视轨迹与视线目标，右图为每帧的行进速度和角速度](examples/path-analysis.svg)
+![Plan view of the camera path and tracking target beside plots of linear and angular speed over eight seconds.](examples/path-analysis.svg)
 
-俯视图中，绿色是相机走过的 **3.605 米**，橙色是视线与目标。右侧两条曲线分别表示平移速度和转动速度。第 85 帧速度回落到约 0.490 m/s，摄影机仍在移动和转向。第 175 帧抵达后，剩余 17 个帧间隔保持稳定。
+In plan view, green traces the camera’s **3.605 m** path. Orange shows the viewing direction and target. The plots on the right separate linear speed from angular speed. At F85, the camera slows to about 0.490 m/s while continuing to move and pan. It reaches the final composition at F175 and holds for the remaining 17 frame intervals.
 
-**换成自己的房间**　从[机位配置](skills/blender-studio/assets/camera-path.json)开始，按场景坐标调整位置和目标，增删机位或改帧号。脚本会在新副本中生成动画，保留原相机。竖幅项目要重新检查画面边缘和前景遮挡。
+**To adapt the shot to your scene**, edit the [waypoint file](skills/blender-studio/assets/camera-path.json). Use your scene’s world coordinates, add or remove waypoints, and adjust their timing. The script preserves your original camera in the new project copy. For portrait output, check foreground occlusion and the edges of the frame again.
 
-[观看 8 秒成片](examples/take-8s.mp4?raw=true)　·　[在已有工程中试拍](skills/blender-studio/references/camera-path.md)　·　[查看插值与逐帧求值](skills/blender-studio/scripts/camera_path.py)　·　[生成 SVG 图表](skills/blender-studio/scripts/plot_report.py)
+[Watch the eight-second shot](examples/take-8s.mp4?raw=true) · [Animate an existing scene](skills/blender-studio/references/camera-path.md) · [Inspect the interpolation code](skills/blender-studio/scripts/camera_path.py) · [Plot the motion data](skills/blender-studio/scripts/plot_report.py)
 
 <a id="revision"></a>
-## 04　同样是 8 秒，为什么中间顿了一下
+## 04 · Finding an unintended pause between keyframes
 
-> 三个机位的静帧都对，但走到正中时像停了半拍。保留起点、正中和落幅的时间，把多出来的停顿找出来。
+> All three stills look right, but the camera hesitates as it passes the center of the room. Find the pause and keep the timing of the three approved compositions.
 
-为了复现这个问题，我们把第 85 帧的眼位和目标再写到第 95 帧。总帧数、画幅、焦距和落幅时间保持不变。两份工程分别关闭后重开，逐帧读取摄影机在世界坐标中的实际位置。
+We reproduced the problem by copying the camera and target positions from F85 to F95. The frame count, image dimensions, focal length, and arrival time stayed the same. We reopened both scene files and sampled the camera’s world position at every frame.
 
-![橙线在第 86 到 95 帧跌至零，绿线持续通过，最后两条线同时归零](examples/motion-review.svg)
+![The orange speed curve drops to zero from F86 through F95. The corrected green curve stays above zero until the planned hold at the end.](examples/motion-review.svg)
 
-橙线中段落到零，检查器标出 **F86–95 的 10 个静止间隔**，约 0.42 秒。删掉重复机位后，绿线连续通过。两条曲线末尾都为零，因为 F176–192 已明确允许停留。用同一条规则复核，意外停顿从 10 个间隔降到 0。
+The orange curve drops to zero for **10 consecutive intervals, from F85 to F95**. The report flags F86–95, the last frame of each interval. At 24 fps, the pause lasts about 0.42 seconds. Removing the duplicate waypoint restores continuous motion, shown in green. Both curves reach zero at the end because the shot calls for a hold on F176–192. With the same inspection settings, the count of unexpected stationary intervals fell from **10 to 0**.
 
-| 检查层级 | 在本例中怎么查 | 发现异常后看哪里 |
+| Check | Method | What to inspect |
 |---|---|---|
-| 相机运动 | 指定必须移动的区间、允许停留的区间和单步上限 | 报告中的到达帧、前后两步的位移与转角 |
-| 净空和穿墙 | 检查镜心离网格表面的距离，并沿帧间连线试射 | 首次碰到的物体、坐标和附近帧 |
-| 主体遮挡 | 在画纸投影范围内按 9 × 9 采样 | 遮挡者名单。本例中纸面上的太阳和线条也会挡住纸面 |
-| 成片 | 完整解码，核对帧数、时间戳、重复帧与单帧亮度突变 | 回放异常帧前后，区分预期闪光、切点和渲染故障 |
+| Camera motion | Define the moving sections, allowed holds, and maximum displacement and rotation per frame. | Compare movement and rotation on either side of the flagged frame. |
+| Clearance and wall crossings | Measure the distance from the camera center to nearby surfaces. Cast a ray along each segment between successive positions. | Locate the first object hit, the intersection coordinates, and the surrounding frames. |
+| Subject visibility | Sample a 9 × 9 grid over the projected area of the paper in the picture frame. | Review the list of occluders. In this scene, the sun and linework are separate objects that obscure parts of the paper. |
+| Encoded video | Decode the full file and check frame count, timestamps, repeated frames, and single-frame changes in brightness. | Replay the flagged section to distinguish a render fault from a cut or a deliberate flash. |
 
-[重做一次故障演练](skills/blender-studio/references/quality.md)　·　[查看正反例测试](tests/qa_checks.py)　·　[渲染与交付检查](skills/blender-studio/references/delivery.md)
+[Reproduce the pause](skills/blender-studio/references/quality.md) · [Review passing and failing tests](tests/qa_checks.py) · [Check the final render](skills/blender-studio/references/delivery.md)
 
 <a id="arc"></a>
-## 05　13 秒客厅长弧，边后拉边向右摇
+## 05 · A 13-second pullback with a continuous pan
 
-![客厅白模的起点、中间构图和落幅](examples/arc.jpg)
+![Opening, intermediate, and final compositions from the living room clay animation.](examples/arc.jpg)
 
-> 13 秒竖屏，经过中间构图时继续往前走，同时向右摇。不要在中间拐角、停下来再转。最后给展架留一点稳定时间。
+> Shoot a 13-second vertical walkthrough. Keep moving through the middle composition as you pan right. Round the turn in one sweep and finish with a steady view of the display shelves.
 
-旧稿在 F117–186 原地转向。修改时把第二张参考图作为轨道必须经过的位置，改在 **F144** 命中构图。这一段的 69 个帧间隔都发生了平移和右摇，行进约 1.743 米，同时右转约 11.80°。到 F363 才真正停稳。
+In the first cut, the camera pivoted in place from F117 to F186. The revision put the second reference viewpoint directly on the path and moved the matching composition to **F144**. Across all 69 intervals in the original problem area, the camera now travels and pans simultaneously, covering about 1.743 m while turning 11.80° to the right. It settles at F363.
 
-![真实客厅运镜的三点轨道、视线方向、经过时间和速度平台](examples/arc-map.svg)
+![Plan of the living room camera path with three viewing directions, arrival times, and a speed plot showing the constant-speed section.](examples/arc-map.svg)
 
-这条历史轨道为 **1080 × 1920、30 fps、390 帧**。它采用 Follow Path 约束，路径和朝向可分开修改。重放脚本只重建摄影机、轨道、三个方向标记和时间线，不包含原项目的家具和贴图。要直接看到室内画面，请从前面的午后壁龛开始。
+The original shot runs **390 frames at 30 fps, 1080 × 1920**. A Follow Path constraint controls camera travel independently of orientation. The replay script reconstructs the camera, editable path, three direction markers, and timeline from the production shot. The reconstruction excludes the original furniture and textures. For a furnished scene you can render immediately, start with [Afternoon Alcove](skills/blender-studio/references/demo.md).
 
-[生成原轨道](skills/blender-studio/references/arc-replay.md)　·　[计算经过点与速度](skills/blender-studio/references/camera.md)　·　[另看隔断环绕、厨房推进和进门左摇](skills/blender-studio/references/motion-cases.md)
+[Rebuild the camera rig](skills/blender-studio/references/arc-replay.md) · [Calculate timing and speed](skills/blender-studio/references/camera.md) · [Study an orbit, a kitchen push-in, and an entrance pan](skills/blender-studio/references/motion-cases.md)
 
 <a id="home"></a>
-## 06　住宅四机位，先找出哪些画面共享结构
+## 06 · Reconstructing three interiors from four views
 
-| 卧室窗边书桌 | 客厅双人窗座 | 楼梯展示龛 | 共享岛台 |
+| Bedroom desk | Living room window seat | Staircase display niche | Kitchen island |
 |---|---|---|---|
-| ![书桌](examples/home-1.jpg) | ![窗座](examples/home-2.jpg) | ![端龛](examples/home-3.jpg) | ![岛台](examples/home-4.jpg) |
+| ![Built-in desk beside a narrow bedroom window.](examples/home-1.jpg) | ![Two-person window seat facing the garden.](examples/home-2.jpg) | ![Display niche at the end of the tall cabinets by the stairs.](examples/home-3.jpg) | ![Reverse view across the kitchen island.](examples/home-4.jpg) |
 
-> 窗边的书桌看起来太宽。调整后要保留转角墙、窗帘和柜体的关系。餐厨的另外两张图也要能从同一个模型拍出来。
+> The desk looks too wide. Adjust it while preserving the relationship between the wall return, curtain, and cabinetry. Use the same kitchen and dining model for both views of the island.
 
-第三、第四张看的是同一个餐厨空间。转到岛台另一端，楼梯、高柜与龙头仍然能对上。第一张书桌需要先检查墙体转折和窗帘盒，再调镜头与桌宽。下方保留了三次试拍，便于区分模型改动和取景变化。
+The third and fourth views look across the same kitchen and dining space from opposite directions. The stairs, tall cabinets, and faucet establish how the two views fit together. In the bedroom, the key to the desk width was the geometry of the wall return and curtain pocket. We corrected those before refining the desktop and camera. The three renders below show how each revision affected the composition.
 
-| 初稿 | 修正窗帘和墙体 | 收窄并重新对位 |
+| Initial model | Revised curtain and wall | Narrower desk and revised framing |
 |---|---|---|
-| ![初稿书桌](examples/desk-v1.jpg) | ![调整窗帘和墙体](examples/desk-v2.jpg) | ![最终书桌](examples/home-1.jpg) |
+| ![First render of the bedroom desk.](examples/desk-v1.jpg) | ![Second render with corrected curtain placement and wall geometry.](examples/desk-v2.jpg) | ![Final view with the desktop fitted to the wall return.](examples/home-1.jpg) |
 
-[四台相机参数、三轮提示词与复开验收](skills/blender-studio/references/residence.md)
+[Inspect the four camera setups, three project briefs, and verification results](skills/blender-studio/references/residence.md)
 
 <details>
-<summary><strong>更多案例 · 从台面收口到能自己走动的两层住宅</strong></summary>
+<summary><strong>More studies, from countertop details to a two-story walkthrough</strong></summary>
 
-| 胡桃木与台面的通长收口 | 梳妆区与隔断的反面 |
+| Continuous walnut trim at the countertop | Vanity and reverse side of the partition |
 |---|---|
-| ![木收口](examples/trim.jpg) | ![梳妆区](examples/vanity.jpg) |
-| **镜墙起居室的剖切轴测** | **两层别墅的庭院与入口** |
-| ![轴测](examples/living.jpg) | ![别墅](examples/villa.jpg) |
+| ![Walnut trim along the countertop joint.](examples/trim.jpg) | ![Bedroom vanity seen from behind the partition.](examples/vanity.jpg) |
+| **Cutaway axonometric of a living room with a mirrored wall** | **Courtyard and entrance of a two-story villa** |
+| ![Cutaway showing the living room layout.](examples/living.jpg) | ![Villa entrance viewed from the courtyard.](examples/villa.jpg) |
 
-[建模实战](skills/blender-studio/references/modeling-cases.md)记录了怎么判断黑缝缺的是结构、收口还是光照，以及怎么检查侧面与镜中区域。[漫游交付](skills/blender-studio/references/delivery.md#tour)还包括 Blender 内行走、16 个 8K 全景点位和 30 条方向跳转的做法。
+The [modeling case studies](skills/blender-studio/references/modeling-cases.md) trace a dark seam to possible gaps in the geometry, missing trim, or lighting. They also show how to check side views and reflections. The [walkthrough guide](skills/blender-studio/references/delivery.md#tour) covers Blender Walk Navigation and an offline tour with 16 panoramic viewpoints at 8K and 30 directional links.
 
 </details>
 
 <a id="start"></a>
-## 安装和第一次试跑
+## Quick start
 
-把下面这段发给有本机命令权限的 Agent。已经装过同名技能时先检查版本，避免并存两份。
+Send this brief to an agent that can run local commands. If you already have Blender Studio, check the installed version first to avoid duplicate installations.
 
-> 请从 https://github.com/wuyangmiemiecheng-hue/blender-studio-skill 安装 `skills/blender-studio`。先检查已有技能和 Blender 环境。保留正在使用的工程和 MCP 配置。用「午后壁龛」生成可编辑房间，按自定义 8 秒机位试拍，给我 F1、F85、F175 三张图、速度曲线和复开检查报告。
+> Install `skills/blender-studio` from https://github.com/wuyangmiemiecheng-hue/blender-studio-skill. Check my existing skills and Blender installation first. Preserve my open projects and MCP configuration. Build the editable Afternoon Alcove scene and apply the eight-second camera path. Render frames 1, 85, and 175, plot the camera speed, then reopen the project and report the inspection results.
 
-**已安装时**，直接用 `$blender-studio` 加项目要求即可。[更多委托范例](skills/blender-studio/references/prompts.md)包含局部修订、白模恢复材质和交互漫游。
+**Already installed?** Start your request with `$blender-studio`. The [sample briefs](skills/blender-studio/references/prompts.md) cover targeted revisions, restoring materials after a clay render, and interactive walkthroughs.
 
-| 功能 | 本机环境 |
+| Task | Local requirements |
 |---|---|
-| 建模、摄影机动画、工程复开 | Blender 自带 Python。示例使用 Blender 5.2.4 LTS |
-| 环境检测和图表 | 系统 Python 3.10+，标准库即可 |
-| 机位解算与图像对比 | 系统 Python 加 NumPy、SciPy、OpenCV，见[独立安装方法](skills/blender-studio/references/alignment.md) |
-| MP4 验收 | 系统 Python 加 FFmpeg 和 FFprobe |
-| 操作正在使用的 Blender 窗口 | [配套 MCP](skills/blender-studio/references/setup.md#mcp)。独立后台制作可直接运行 |
+| Modeling, camera animation, and scene inspection | Blender and its bundled Python interpreter. The examples use Blender 5.2.4 LTS. |
+| Environment checks and SVG plots | System Python 3.10 or later with the standard library |
+| Camera matching and image comparison | System Python with NumPy, SciPy, and OpenCV. See the [isolated setup instructions](skills/blender-studio/references/alignment.md). |
+| MP4 inspection | System Python, FFmpeg, and ffprobe |
+| Control of a running Blender session | A [Blender MCP connection](skills/blender-studio/references/setup.md#mcp). Background jobs can run independently. |
 
 <details>
-<summary><strong>手动安装 · Windows、macOS、Linux</strong></summary>
+<summary><strong>Manual installation on Windows, macOS, or Linux</strong></summary>
 
-下载 ZIP 或执行以下命令。保留完整目录，包括 `SKILL.md`、`agents`、`assets`、`references` 和 `scripts`。如有自定义技能目录，也请先查重。仓库中的 `examples` 与 `tests` 供阅读和复测，独立安装时可省略。
+Download the repository as a ZIP or use one of the command blocks below. Keep the entire `skills/blender-studio` directory together, including `SKILL.md`, `agents`, `assets`, `references`, and `scripts`. Check any custom skill directories for an existing copy. The repository’s `examples` and `tests` directories are optional for a standalone installation.
+
+**Windows PowerShell**
 
 ```powershell
 git clone https://github.com/wuyangmiemiecheng-hue/blender-studio-skill.git
 $Skills = Join-Path $HOME '.agents/skills'
 $Legacy = Join-Path $HOME '.codex/skills/blender-studio'
 if ((Test-Path "$Skills/blender-studio") -or (Test-Path $Legacy)) {
-    Write-Output '已发现同名技能，请先核对现有版本。'
+    Write-Output 'Blender Studio is already installed. Check the existing version before proceeding.'
 } else {
     New-Item -ItemType Directory -Force -Path $Skills | Out-Null
     Copy-Item -LiteralPath ./blender-studio-skill/skills/blender-studio -Destination $Skills -Recurse
 }
 ```
 
+**macOS and Linux**
+
 ```sh
 git clone https://github.com/wuyangmiemiecheng-hue/blender-studio-skill.git
 if test -e "$HOME/.agents/skills/blender-studio" || test -e "$HOME/.codex/skills/blender-studio"; then
-    echo '已发现同名技能，请先核对现有版本。'
+    echo 'Blender Studio is already installed. Check the existing version before proceeding.'
 else
     mkdir -p "$HOME/.agents/skills" && cp -R blender-studio-skill/skills/blender-studio "$HOME/.agents/skills/"
 fi
 ```
 
-重新加载技能或开启新会话。其他 Agent 可直接读取 [SKILL.md](skills/blender-studio/SKILL.md) 并使用相对路径。
+Reload your skills or start a new session. Other agents can read [SKILL.md](skills/blender-studio/SKILL.md) directly and resolve paths relative to the skill directory.
 
 </details>
 
 <details>
-<summary><strong>终端试跑 · 从干净场景到八秒镜头和报告</strong></summary>
+<summary><strong>Run the demo from the command line</strong></summary>
 
-从 `skills/blender-studio` 目录执行。确保各输出目录尚不存在。若 `blender` 不在 PATH，用检测到的完整可执行路径。PowerShell 的带空格路径前加 `&`。多个 Blender 版本用 `--blender` 选一个可信的路径。
+Run these commands from `skills/blender-studio`. Choose new output directories for `room` and `take`. If `blender` is missing from `PATH`, use the full executable path reported by the environment check. In PowerShell, put `&` before a quoted executable path. If you have several Blender installations, pass a trusted path to `doctor.py` with `--blender`.
 
 ```sh
 python scripts/doctor.py
@@ -210,16 +220,18 @@ python scripts/plot_report.py ./take/camera-path.json --svg ./take/shot.svg
 blender -b --factory-startup --disable-autoexec ./take/camera-path.blend -o "//frames/view_####" -F PNG -f 1,85,175
 ```
 
-打开 `take/camera-path.blend` 修改新相机和目标，`take/shot.svg` 查看轨迹，`take/check.json` 查看检查结果。检查触发时先看报告中的帧号和物体名。手动改过工程后要另存再检查，原始生成报告不会跟着变动。
+Open `take/camera-path.blend` to edit the new camera and target. Inspect the path in `take/shot.svg` and review the frame numbers and object names in `take/check.json`. After manual changes, save a new version and run the checks again. The reports capture the scene at the time of inspection.
 
 </details>
 
-### 版本与验证范围
+### Version and validation
 
-**v1.1.0** 在 Windows、Blender 5.2.4 LTS 上验证了参数化建模、机位反求、轮廓比较、运镜重开、几何检查和视频解码。两条壁龛视频均为 768 × 432、24 fps，原版 13 秒共 312 帧，新版 8 秒共 192 帧。新版实渲到 F175，用落幅静帧保持至 F192。两条视频都完成了全片解码。
+**v1.1.1** provides English documentation and skill metadata for the tools introduced in v1.1.0. Tests on Windows with Blender 5.2.4 LTS covered parametric modeling, camera matching, edge comparison, camera animation after reopening the project, geometry checks, and video decoding.
 
-新版 [MCP 构建脚本](skills/blender-studio/scripts/setup_mcp.py) 固定使用[个人仓库的指定提交](https://github.com/wuyangmiemiecheng-hue/mcp-blender/tree/f95d76b431b63e06cb727fbf532544109b654be7)，在独立目录配对构建服务端与插件，移除插件单独从上游更新的入口。已验证构建、插件字节与后台注册、注销。实时握手需要在目标设备另行验证。已有插件和客户端配置不会随技能升级改变。
+Both *Afternoon Alcove* videos run at 768 × 432 and 24 fps. The original 13-second shot contains 312 frames. The eight-second shot contains 192 frames, with the last rendered frame, F175, held through F192. Both videos passed a full decode.
 
-[环境安装与故障排查](skills/blender-studio/references/setup.md)　·　[仓库复测脚本](tests)
+The [MCP setup script](skills/blender-studio/scripts/setup_mcp.py) builds a matched server and add-on in an isolated directory from a [pinned revision of mcp-blender](https://github.com/wuyangmiemiecheng-hue/mcp-blender/tree/f95d76b431b63e06cb727fbf532544109b654be7). It removes the add-on’s independent upstream update option. Verification covered the build, byte-for-byte checks of the add-on files, and registration and unregistration in background mode. Verify the live connection on the target machine. Updating the skill leaves installed add-ons and client settings intact.
 
-macOS、Linux、全新系统安装与实拍畸变校正未在本次验证。案例仅公开可分享的建模结果、演示资产和参数，未附客户 PDF、原工程、私有贴图或个人配置。
+[Environment setup and troubleshooting](skills/blender-studio/references/setup.md) · [Regression tests](tests)
+
+We have yet to test macOS, Linux, clean installations, or lens distortion correction on real photographs. The repository includes shareable study renders, demo assets, and parameters. Client PDFs, original project files, private textures, and personal settings remain outside the repository.

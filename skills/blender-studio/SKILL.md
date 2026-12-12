@@ -1,37 +1,37 @@
 ---
 name: blender-studio
-description: 在 Blender 中根据 PDF、平面图、照片或已有工程复刻室内、建筑、家具及木作。用于参数化柜体与剖面建模、参考图相机反求与轮廓对照、白模和材质灯光、自定义摄影机路径、原生漫游、全景，以及逐帧检查遮挡、穿墙和成片。也可检测或安装 Blender、排查 Blender MCP。Use for Blender archviz, camera matching, clay animation and walkthroughs.
+description: Use Blender for architectural visualization, from reconstructing interiors, buildings, furniture, and millwork from drawings, PDFs, photos, or existing scenes to matching cameras and animating walkthroughs. Use for parametric cabinetry, clay renders, materials and lighting, editable camera paths, interactive tours, panoramas, and frame-by-frame checks for collisions, occlusion, or video defects. Also covers Blender installation and Blender MCP troubleshooting.
 ---
 
-# Blender 空间建模与运镜
+# Blender Studio
 
-用用户的语言沟通。先确定这次要交付什么，沿用用户确认过的版本和约束。只问影响成品、无法从现有材料判定的问题。用户只要提示词、诊断或界面操作时，做到对应范围就结束。脚本链接均相对本文件，输出放到项目新版本目录。
+Respond in the user’s language. Identify the requested deliverable and carry forward the latest approved revision and constraints. Ask only about unresolved choices that affect the result. If the user requests a prompt, a diagnosis, or help with the interface, keep the work within that scope. Resolve links and script paths relative to this file. Write outputs to a new versioned project directory.
 
-## 从这里开始
+## Choose the execution environment
 
-1. **首次实际制作或环境排查**，先运行 `python scripts/doctor.py` 枚举，再对可信路径跑 `python scripts/doctor.py --probe`。多版本用 `--blender` 指定。若没有系统 Python、找不到 Blender、用户授权安装、或需要配置 MCP，按 [环境与连接](references/setup.md) 操作。确实缺失且有安装授权时用 `--install` 尝试一次，失败就按系统给出具体手动步骤并继续可做的部分。仅加载技能不会运行命令。
-2. **要操作当前窗口**，新装首选 [个人版 mcp-blender](https://github.com/wuyangmiemiecheng-hue/mcp-blender)，用 [配套安装脚本](scripts/setup_mcp.py) 和 [接入步骤](references/setup.md#mcp)。先调查已有服务，个人版不可用时回退到本机已配对的 MCP。用 `get_addon_status → get_scene_info → execute_blender_code` 只读确认版本、协议、路径、场景、帧和未保存状态。需要画面时用 `look`。工具名依宿主映射。服务端启动、后台 Blender 可用、实时握手成功是三项不同的检查。
-3. **保护现有工程**，检查多窗口和同名文件。需要保留未保存修改且已获工程写入授权时，向新路径做 `bpy.ops.wm.save_as_mainfile(filepath=..., copy=True)`，确认成功及副本可读。若无授权，不动现场。先看清目标再切场景、改选择或保存。长渲染、新场景和批量脚本走独立后台进程，不在实时 MCP 里清空或重置工程。遇到超时先读回状态。
-4. **走最短可验收路径**，没有实时连接时可用独立 CLI 制作。第一次上手可跑 [午后壁龛演示](references/demo.md)，无需客户素材、其他技能或云端生成服务。
+1. **First production run or setup issue.** Run `python scripts/doctor.py` to list installations, then `python scripts/doctor.py --probe` to test a trusted executable. Use `--blender` to select a specific installation. Follow the [setup guide](references/setup.md) if system Python or Blender is missing, the user has requested installation, or MCP needs configuration. If Blender is missing and installation is authorized, try `--install` once. If it fails, provide manual steps for the operating system and continue any independent work. Loading the skill alone runs no commands.
+2. **Live Blender session.** Check existing services first. For a new installation, prefer the [companion mcp-blender repository](https://github.com/wuyangmiemiecheng-hue/mcp-blender), [setup script](scripts/setup_mcp.py), and [connection guide](references/setup.md#mcp). If that build is unavailable, use an existing paired local MCP installation. For a read-only check, call `get_addon_status`, `get_scene_info`, then `execute_blender_code` to verify versions, protocol, file path, scene, frame, and unsaved changes. Use `look` when a visual check is necessary. Tool names vary by host. Verify server startup, background execution, and the live handshake separately.
+3. **Existing projects.** Check for multiple windows and files with identical names. Verify the target before switching scenes, changing the selection, or saving. To preserve unsaved changes with permission to write the project, use `bpy.ops.wm.save_as_mainfile(filepath=..., copy=True)` with a new path. Check the return status and reopen the copy. Without permission, leave the live session untouched. Run long renders, new scenes, and batch scripts in separate background processes. Never clear or reset the active project over MCP. After a timeout, read back the current state before retrying.
+4. **Standalone work.** Use Blender’s command line when a live connection is unnecessary or unavailable. The [Afternoon Alcove demo](references/demo.md) builds a furnished scene locally without client assets, additional skills, or cloud services.
 
-## 按交付物选读
+## Select a guide by deliverable
 
-做多房间项目时，用 [住宅灰模与四机位](references/residence.md) 串起三轮修改。要研究已经交付的运动曲线，按 [13 秒真实轨道重放](references/arc-replay.md) 生成可编辑相机、路径图与速度报告。它与带几何的午后壁龛是两个独立例子。
-
-| 现在要做的事 | 读取并落实 |
+| Task | Guide and first checks |
 |---|---|
-| 只有一句需求，整理分镜、补充提示词或选择工具 | [任务模板和协作工具](references/prompts.md)。在工作记录中写明输入版本、不可变项、估算项和验收方式。 |
-| 从尺寸图、PDF、多机位照片、ZIP 或现有模型重建 | [建模与校准](references/modeling.md) 和 [八组建模实战](references/modeling-cases.md)。用固定参照物统一尺度，先壳体、剖面与相机，再木作节点、软装、材质、灯光。 |
-| 有明确尺寸，想做墙洞、分格柜、台板或 L 形槽 | 按[参数化木作](references/joinery.md)改毫米配置。先看剖面、净空、板缝与零件表，再写入工程副本。 |
-| 从参考图解算机位、检查轮廓偏差 | 用[机位校准与叠图](references/alignment.md)。先建立至少六对非共面的对应点，留独立点检验。缺少三维锚点时先做灰模。 |
-| 指定视口渲染、连续弧线、环绕、进门、摇镜、局部改稿、查看路径 | [相机与动画](references/camera.md) 和 [六组运镜实战](references/motion-cases.md)。位置路径、视线、时间分别设计，先看前中后和转折点，再检查逐帧运动。 |
-| 自定多个机位、经过帧和视线目标，生成可编辑动画 | 用[自定义运镜](references/camera-path.md)在副本加相机。示例为午后壁龛 8 秒横版。用实际工程的单位与构图替换坐标，输出俯视图和速度曲线。 |
-| 不能中途停顿、穿墙、遮挡或出现闪帧 | 按[逐帧验收](references/quality.md)指定移动段、预期停留、镜心净空和主体。异常先读报告定位帧号，修复后重测，不用放宽阈值代替修正。 |
-| 渲染与编码、恢复材质、Blender 内行走、全景切点、复开和交付 | [制作与交付](references/delivery.md)。先选漫游方式，按输出验证。检查外部依赖、画面、资源上限与重开状态。 |
+| Turn a brief into a shot list, prompt, or tool choice | Start with [sample briefs and collaboration tools](references/prompts.md). Record the input revision, fixed constraints, estimates, and acceptance criteria. |
+| Reconstruct a space from plans, PDFs, multiple photographs, a ZIP archive, or a model | Use the [modeling guide](references/modeling.md) and [eight case studies](references/modeling-cases.md). Establish scale from fixed features. Resolve the shell, sections, and cameras before detailing millwork, furnishings, materials, and lighting. |
+| Model wall openings, cabinet bays, countertops, or L-shaped channels | Follow [parametric millwork](references/joinery.md) to edit the dimensions in millimeters. Review sections, clearances, reveals, and the parts schedule before adding geometry to a project copy. |
+| Recover a camera from an image or check edge alignment | Follow [camera matching and overlays](references/alignment.md). Use at least six 3D-to-2D correspondences whose 3D points do not all lie in one plane. Reserve separate landmarks for validation. Build a scaled blockout first if 3D landmarks are missing. |
+| Render a specific view, animate an arc, orbit, entrance, or pan, or revise part of a move | Use [camera animation](references/camera.md) and [six motion studies](references/motion-cases.md). Design travel, aim, and timing separately. Review the opening, middle, ending, and turns before checking every frame. |
+| Animate multiple waypoints with specific arrival times and targets | Use [custom camera paths](references/camera-path.md) to add a camera to a copy. Adapt the coordinates in the eight-second landscape example to the scene’s scale and framing. Generate a plan view and speed plots. |
+| Locate unintended holds, wall crossings, occlusions, or flashes | Use [frame-by-frame inspection](references/quality.md). Specify moving sections, intended holds, camera clearance, and the subject. Investigate flagged frames and rerun the checks after corrections. Keep the agreed thresholds in place. |
+| Render, encode, restore materials, prepare a walkthrough or panorama tour, or deliver files | Follow [rendering and delivery](references/delivery.md). Choose the navigation mode, then check external dependencies, visual quality, resource limits, and the reopened file against the requested output. |
 
-## 一次完整制作
+The [four-view residential study](references/residence.md) follows a multiroom reconstruction through three revisions. The [13-second living room replay](references/arc-replay.md) reconstructs an editable camera rig, a path diagram, and a speed report from a production shot. The replay contains the rig only. *Afternoon Alcove* is a separate example with renderable geometry.
 
-- **建立基线**。找最新明确修正和实际文件。尺寸标注、示意、照片透视、材质意向分别记来源，未测量的部分标注推定。给冲突的图做对应表。先锁相机比例、关键轮廓、门窗位置和遮挡。遇到“一比一”仍要说明精度边界。
-- **先给可判断的小样**。相同机位输出参考对照、白模和局部细节。用反馈定位到模型、机位、光线或时间，单次只改相关因素。用户要白模后期渲染就保留可恢复材质和动画。用户要可走动工程就检查平视、视口和实际导航。
-- **执行与回读**。有权限且无待决关键项就推进到交付。高成本前以代表帧估时、估空间。重开交付副本运行 [工程检查](scripts/inspect_scene.py)，视频运行 [逐帧解码](scripts/video_check.py)，使用方法见交付指南。数值通过仍需看图、回放和核对改动前后，未测项单列。
-- **收尾**。给可点击的工程、预览、成片或全景入口，加上恢复材质、播放和切换机位方法。说明实际规格、变更范围、估算依据、验证结果与剩余问题。未经请求，不公开项目资产、上传外部服务或修改全局偏好。
+## Production and review
+
+- **Establish a baseline.** Check the latest corrections against the source files. Track the sources of dimensions, diagrams, perspective cues, and finish references separately. Mark inferred measurements and map discrepancies between drawings. Establish the aspect ratio, key silhouettes, openings, and occlusions early. State the achievable accuracy even when the brief calls for a 1:1 reconstruction.
+- **Review a representative sample.** Compare the reference, clay render, and detail views from the same camera. Isolate whether the issue lies in the geometry, framing, lighting, or timing and change only the relevant factors. Preserve recoverable materials and animation for clay deliveries. For interactive projects, test eye height, viewport performance, and navigation in the scene.
+- **Produce and verify.** Proceed through delivery when authorized and no critical decision remains open. Estimate time and disk usage from representative frames before an expensive render. Reopen the delivery copy and run the [scene inspector](scripts/inspect_scene.py). [Decode the video](scripts/video_check.py) frame by frame as described in the delivery guide. Inspect the images, play back the shot, compare revisions, and identify anything that remains untested.
+- **Hand off the work.** Link to the project, previews, final video, or tour entry point as appropriate. Explain how to restore materials, play the animation, and switch cameras. Report the actual specifications, scope of changes, basis for estimates, test results, and unresolved issues. Publish project assets, upload to external services, or change global preferences only when requested.
