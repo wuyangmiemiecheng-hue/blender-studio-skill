@@ -1,8 +1,13 @@
 # Blender Studio
 
+[![Code license: MIT](https://img.shields.io/badge/Code_license-MIT-0F766E)](LICENSE)
+[![Blender 5.2.4 LTS tested](https://img.shields.io/badge/Blender-5.2.4_LTS-B74B16?logo=blender&logoColor=white)](#validation)
+[![System Python 3.10 or later](https://img.shields.io/badge/Python-3.10%2B-356B95?logo=python&logoColor=white)](#start)
+[![Version 1.1.2](https://img.shields.io/badge/Version-v1.1.2-394B61)](https://github.com/wuyangmiemiecheng-hue/blender-studio-skill/tree/v1.1.2)
+
 **Architectural visualization and camera animation for Codex and other AI agents.** Reconstruct interiors from drawings and photographs, match a camera to a reference image, and animate a walkthrough in Blender. The scene stays editable, with separate geometry, materials, cameras, and keyframes. Dimension schedules distinguish measured values from estimates.
 
-[Quick start](#start) · [Millwork](#millwork) · [Camera matching](#match) · [Camera paths](#path) · [Motion review](#revision) · [Living room arc](#arc) · [Residential interiors](#home)
+[Quick start](#start) · [Millwork](#millwork) · [Camera matching](#match) · [Camera paths](#path) · [Motion review](#revision) · [Living room arc](#arc) · [Residential interiors](#home) · [Licensing](#licensing)
 
 ![Afternoon light falls across the wood paneling, built-in bench, and round table in the alcove.](examples/studio.jpg)
 
@@ -174,7 +179,7 @@ Send this brief to an agent that can run local commands. If you already have Ble
 <details>
 <summary><strong>Manual installation on Windows, macOS, or Linux</strong></summary>
 
-Download the repository as a ZIP or use one of the command blocks below. Keep the entire `skills/blender-studio` directory together, including `SKILL.md`, `agents`, `assets`, `references`, and `scripts`. Check any custom skill directories for an existing copy. The repository’s `examples` and `tests` directories are optional for a standalone installation.
+Download the repository as a ZIP or use one of the command blocks below. Keep the entire `skills/blender-studio` directory together, including `LICENSE`, `SKILL.md`, `agents`, `assets`, `references`, and `scripts`. Check any custom skill directories for an existing copy. The repository’s `examples` and `tests` directories are optional for a standalone installation.
 
 **Windows PowerShell**
 
@@ -224,9 +229,12 @@ Open `take/camera-path.blend` to edit the new camera and target. Inspect the pat
 
 </details>
 
+<a id="validation"></a>
 ### Version and validation
 
-**v1.1.1** provides English documentation and skill metadata for the tools introduced in v1.1.0. Tests on Windows with Blender 5.2.4 LTS covered parametric modeling, camera matching, edge comparison, camera animation after reopening the project, geometry checks, and video decoding.
+**v1.1.2** adds the MIT License to the repository and standalone skill package, documents media rights, and identifies third-party licenses. The tools are unchanged from v1.1.1.
+
+Tests on Windows with Blender 5.2.4 LTS covered parametric modeling, camera matching, edge comparison, camera animation after reopening the project, geometry checks, and video decoding.
 
 Both *Afternoon Alcove* videos run at 768 × 432 and 24 fps. The original 13-second shot contains 312 frames. The eight-second shot contains 192 frames, with the last rendered frame, F175, held through F192. Both videos passed a full decode.
 
@@ -234,4 +242,13 @@ The [MCP setup script](skills/blender-studio/scripts/setup_mcp.py) builds a matc
 
 [Environment setup and troubleshooting](skills/blender-studio/references/setup.md) · [Regression tests](tests)
 
-We have yet to test macOS, Linux, clean installations, or lens distortion correction on real photographs. The repository includes shareable study renders, demo assets, and parameters. Client PDFs, original project files, private textures, and personal settings remain outside the repository.
+We have yet to test macOS, Linux, clean installations, or lens distortion correction on real photographs. Client PDFs, original project files, private textures, and personal settings remain outside the repository.
+
+<a id="licensing"></a>
+## License and media rights
+
+**Software and documentation.** The [MIT License](LICENSE) covers the original skill instructions, scripts, configuration files, tests, and written documentation. Keep the copyright and permission notices with copies or substantial portions of the software. The [standalone skill](skills/blender-studio/LICENSE) includes the same license.
+
+**Example media.** The renders, comparison images, diagrams, and videos in `examples/` are excluded from the MIT grant. All rights reserved for the original media. See the [media rights notice](examples/README.md) for reuse details.
+
+**Third-party software.** Blender and external dependencies retain their own licenses. The optional setup script downloads [mcp-blender](https://github.com/wuyangmiemiecheng-hue/mcp-blender/blob/f95d76b431b63e06cb727fbf532544109b654be7/NOTICE.md) separately. The pinned version declares [GPL-3.0-or-later](https://github.com/wuyangmiemiecheng-hue/mcp-blender/blob/f95d76b431b63e06cb727fbf532544109b654be7/pyproject.toml).

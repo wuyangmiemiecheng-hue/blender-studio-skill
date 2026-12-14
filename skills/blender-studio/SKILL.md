@@ -1,5 +1,6 @@
 ---
 name: blender-studio
+license: MIT
 description: Use Blender for architectural visualization, from reconstructing interiors, buildings, furniture, and millwork from drawings, PDFs, photos, or existing scenes to matching cameras and animating walkthroughs. Use for parametric cabinetry, clay renders, materials and lighting, editable camera paths, interactive tours, panoramas, and frame-by-frame checks for collisions, occlusion, or video defects. Also covers Blender installation and Blender MCP troubleshooting.
 ---
 
